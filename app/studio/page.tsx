@@ -2,6 +2,7 @@
 /* eslint react/no-unescaped-entities: "off" */
 
 import Link from "next/link";
+import CodingKeyboard from "./CodingKeyboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, Code2, Download, Play, RotateCcw, Terminal, Trash2, ExternalLink } from "lucide-react";
 
@@ -134,43 +135,7 @@ export default function CodeStudioPage(){
     <section className="simple-code-editor">
 <div className="simple-code-editor-heading"><span>CODE EDITOR</span><button type="button" onClick={()=>setKeyboardOpen(!keyboardOpen)}>{keyboardOpen?"Hide coding keys":"Show coding keys"}</button></div>
 <textarea ref={editorRef} className="simple-code-textarea" value={code} readOnly={true} inputMode="none" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Code editor" />
-{keyboardOpen ? <div className="simple-coding-keyboard" aria-label="Syntax Studio coding keyboard">
-<div className="simple-key-row">
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("TAB")}>Tab</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("{}")}>{"{}"}</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("()")}>{"()"}</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("[]")}>{"[]"}</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("<>")}>{"<>"}</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("=")}>=</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("+")}>+</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("-")}>-</button>
-</div>
-<div className="simple-key-row">
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("*")}>*</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("/")}>/</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("%")}>%</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(";")}>;</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(":")}>:</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("'")}>'</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey('"')}>{"\""}</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(String.fromCharCode(96))}>{"`"}</button>
-</div>
-<div className="simple-key-row">
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("_")}>_</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("&")}>&amp;</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("|")}>|</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("!")}>!</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("?")}>?</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(",")}>,</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(".")}>.</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("BACKSPACE")}>⌫</button>
-</div>
-<div className="simple-key-row">
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("LEFT")}>←</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("RIGHT")}>→</button>
-<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("ENTER")}>↵ Enter</button>
-</div>
-</div> : null}
+{keyboardOpen ? <CodingKeyboard onKey={insertKey} /> : null}
 </section>
 <section className="simple-output-card"><div className="simple-panel-heading"><span><Terminal size={15}/> {showPreview?"LIVE PREVIEW":"OUTPUT"}</span><button onClick={()=>{setOutput([]);setPreview("");setShowPreview(false);}} aria-label="Clear output"><Trash2 size={14}/></button></div>{showPreview?<iframe ref={frameRef} title="Code preview" sandbox="allow-scripts" srcDoc={preview} className="simple-preview-frame"/>:<><iframe ref={frameRef} title="JavaScript sandbox" sandbox="allow-scripts" className="simple-hidden-frame"/><div className="simple-output-body"><div className="simple-output-command">› run {labels[language]}</div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{status==="Finished"&&<div className="simple-success"><CheckCircle2 size={14}/> Execution completed</div>}</div><div className="simple-output-foot"><span><i className={status==="Error"?"error":""}/>{status.toUpperCase()}</span><span>Local browser environment</span></div></>}</section>
    </div>
