@@ -321,3 +321,15 @@
 .beginner-next h2{margin:7px 0 4px;font-size:15px}.beginner-next p{margin:0}.beginner-next button{display:flex;align-items:center;gap:6px;padding:9px 12px;border:1px solid #465a78;border-radius:6px;background:#243550;color:#9cabc0;font-size:8px;white-space:nowrap}
 @media(max-width:850px){.beginner-layout{grid-template-columns:1fr;gap:17px;padding:18px 15px 40px}.beginner-sidebar{position:static}.beginner-sidebar h2{margin-bottom:10px}.beginner-side-next{display:none}.beginner-sidebar>a{margin-top:10px}.beginner-header{padding:0 15px}}
 @media(max-width:560px){.beginner-article h1{font-size:35px}.beginner-lead{font-size:11px}.beginner-section{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:18px 0}.beginner-section-number{width:25px;height:25px}.beginner-section h2{font-size:16px}.beginner-section p{font-size:10px}.beginner-term-grid{grid-template-columns:1fr}.beginner-flow{gap:5px;padding:9px}.beginner-flow b{font-size:7px}.beginner-flow small{font-size:6px}.beginner-flow>svg{width:10px}.beginner-breakdown>div{grid-template-columns:1fr;gap:5px}.beginner-next{align-items:flex-start;flex-direction:column}}
+
+/* Dedicated Syntax Studio coding keyboard */
+.simple-coding-keyboard{padding:9px 10px 11px;border-top:1px solid #2d4058;background:#142238}
+.simple-keyboard-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#91a6c2;font:8px monospace;letter-spacing:1px}
+.simple-keyboard-heading button{padding:5px 8px;border:1px solid #405777;border-radius:5px;background:#1c304a;color:#c6d2e4;font-size:8px}
+.simple-keyboard-rows{display:grid;gap:6px}
+.simple-key-row{display:flex;justify-content:center;gap:5px}
+.simple-key-row button{flex:1;min-width:0;min-height:36px;padding:5px 3px;border:1px solid #455d7d;border-radius:6px;background:linear-gradient(180deg,#2b405d,#1c2d46);color:#edf3ff;font:12px monospace;box-shadow:0 2px 0 #0b1421;touch-action:manipulation}
+.simple-key-row button:active{transform:translateY(1px);background:#435681}
+.simple-key-row button.utility{background:#354663;color:#e3dfff}
+.simple-key-row button.wide{font:9px Arial,sans-serif}
+@media(max-width:760px){.simple-coding-keyboard{padding:8px 6px 10px}.simple-key-row{gap:4px}.simple-key-row button{min-height:39px;padding:4px 1px;font-size:11px}.simple-key-row button.wide{font-size:8px}}
