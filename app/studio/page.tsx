@@ -2,107 +2,72 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Braces, CheckCircle2, ChevronDown, Code2, FileCode2, Folder, Play, RotateCcw, Terminal, Trash2, Zap } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Code2, Play, RotateCcw, Terminal, Trash2, ExternalLink } from "lucide-react";
 
-const starter = `# Welcome to Syntax Studio
-# Your first Python program
-
-name = "Developer"
-print("Hello, " + name + "!")
-print("Your coding journey starts here.")
-
-for step in range(1, 4):
-    print("Practice session", step)
-`;
-
-type WorkerMessage = { type: "ready" | "output" | "done" | "error"; text?: string };
-
-export default function CodeStudioPage() {
-  const [code, setCode] = useState(starter);
-  const [output, setOutput] = useState<string[]>(["Your program output will appear here."]);
-  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "running" | "error">("idle");
-  const [hasRun, setHasRun] = useState(false);
-  const workerRef = useRef<Worker | null>(null);
-  const lines = useMemo(() => code.split("\n").length, [code]);
-
-  useEffect(() => {
-    const worker = new Worker("/python-worker.js");
-    workerRef.current = worker;
-    worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
-      const message = event.data;
-      if (message.type === "ready") setStatus("ready");
-      if (message.type === "output") setOutput((current) => [...current, message.text ?? ""]);
-      if (message.type === "done") { setStatus("ready"); setHasRun(true); }
-      if (message.type === "error") { setStatus("error"); setOutput((current) => [...current, message.text ?? "An execution error occurred."]); }
-    };
-    worker.onerror = () => { setStatus("error"); setOutput((current) => [...current, "The Python runtime could not be loaded. Check your connection and try again."]); };
-    return () => { worker.terminate(); workerRef.current = null; };
-  }, []);
-
-  function runCode() {
-    if (!workerRef.current || status === "running" || status === "loading") return;
-    setOutput([]);
-    setStatus("running");
-    workerRef.current.postMessage({ type: "run", code });
+type Language="python"|"javascript"|"html"|"css"|"java"|"c"|"cpp"|"php"|"sql"|"typescript"|"kotlin"|"csharp";
+type WorkerMessage={type:"ready"|"output"|"done"|"error";text?:string};
+const templates:Record<Language,string>={
+ python:'# Your first Python program\nname = "Developer"\nprint("Hello, " + name + "!")\n\nfor step in range(1, 4):\n    print("Practice session", step)',
+ javascript:'// Your first JavaScript program\nconst name = "Developer";\nconsole.log("Hello, " + name + "!");\n\nfor (let step = 1; step <= 3; step++) {\n  console.log("Practice session", step);\n}',
+ html:'<!doctype html>\n<html>\n  <head><title>My first page</title></head>\n  <body>\n    <h1>Hello, world!</h1>\n    <p>I am learning to build websites.</p>\n  </body>\n</html>',
+ css:'body {\n  font-family: Arial, sans-serif;\n  background: #f1f5f9;\n  padding: 2rem;\n}\n\nh1 {\n  color: #5145cd;\n}',
+ java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}',
+ c:'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}',
+ cpp:'#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, world!" << endl;\n    return 0;\n}',
+ php:'<?php\n$name = "Developer";\necho "Hello, " . $name . "!";\n?>',
+ sql:'-- A simple SQL example\nSELECT "Hello, world!" AS message;',
+ typescript:'const greeting: string = "Hello, world!";\nconsole.log(greeting);',
+ kotlin:'fun main() {\n    println("Hello, world!")\n}',
+ csharp:'using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello, world!");\n    }\n}'
+};
+const labels:Record<Language,string>={python:"Python 3",javascript:"JavaScript",html:"HTML",css:"CSS",java:"Java",c:"C",cpp:"C++",php:"PHP",sql:"SQL",typescript:"TypeScript",kotlin:"Kotlin",csharp:"C#"};
+const runnable:Language[]=["python","javascript","html","css"];
+export default function CodeStudioPage(){
+ const [language,setLanguage]=useState<Language>("python");
+ const [code,setCode]=useState(templates.python);
+ const [output,setOutput]=useState<string[]>(["Choose a language, edit the example and press Run."]);
+ const [status,setStatus]=useState("Ready");
+ const [preview,setPreview]=useState("");
+ const [showPreview,setShowPreview]=useState(false);
+ const workerRef=useRef<Worker|null>(null);
+ const frameRef=useRef<HTMLIFrameElement|null>(null);
+ const lines=useMemo(()=>code.split("\n").length,[code]);
+ useEffect(()=>{
+  const worker=new Worker("/python-worker.js");workerRef.current=worker;
+  worker.onmessage=(event:MessageEvent<WorkerMessage>)=>{const msg=event.data;if(msg.type==="ready")setStatus("Ready");if(msg.type==="output")setOutput(old=>[...old,msg.text??""]);if(msg.type==="done")setStatus("Finished");if(msg.type==="error"){setStatus("Error");setOutput(old=>[...old,msg.text??"Execution error"]);}};
+  worker.onerror=()=>{setStatus("Runtime unavailable");setOutput(old=>[...old,"Python runtime could not start. Check your internet connection and try again."]);};
+  return()=>{worker.terminate();workerRef.current=null;};
+ },[]);
+ function changeLanguage(value:Language){setLanguage(value);setCode(templates[value]);setOutput([value==="python"?"Python runs in a browser-based Python runtime.":value==="javascript"?"JavaScript runs inside an isolated browser frame.":value==="html"||value==="css"?"Your web page preview will appear here.":"This language's compiler/runtime is not connected yet. The starter code is provided for learning and editing."]);setPreview("");setShowPreview(false);setStatus("Ready");}
+ function run(){
+  setOutput([]);setStatus("Running");
+  if(language==="python"){if(!workerRef.current){setStatus("Unavailable");setOutput(["Python runtime is not ready. Refresh and try again."]);return;}workerRef.current.postMessage({type:"run",code});return;}
+  if(language==="javascript"){
+   const safeCode=JSON.stringify(code).replace(/</g,"\\u003c");
+   const srcdoc=`<!doctype html><html><body><script>
+   const send=(type,text)=>parent.postMessage({source:"syntax-studio-sandbox",type,text:String(text)},"*");
+   const safeConsole={log:(...a)=>send("output",a.join(" ")),info:(...a)=>send("output",a.join(" ")),warn:(...a)=>send("output","Warning: "+a.join(" ")),error:(...a)=>send("error",a.join(" "))};
+   try{const source=${safeCode};const run=new Function("console",source);run(safeConsole);send("done","JavaScript finished.");}catch(error){send("error",error&&error.stack?error.stack:String(error));}
+   <\/script></body></html>`;
+   const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sandbox")return;if(event.data.type==="output")setOutput(old=>[...old,event.data.text]);if(event.data.type==="error"){setStatus("Error");setOutput(old=>[...old,event.data.text]);}if(event.data.type==="done")setStatus("Finished");};
+   window.addEventListener("message",handler);if(frameRef.current)frameRef.current.srcdoc=srcdoc;window.setTimeout(()=>window.removeEventListener("message",handler),10000);return;
   }
-
-  function resetCode() { setCode(starter); setOutput(["Editor reset. Run the program to see its output."]); setHasRun(false); }
-  function clearOutput() { setOutput([]); }
-
-  return (
-    <main className="ss-app academy-app studio-app">
-      <aside className="ss-sidebar">
-        <Link href="/" className="ss-brand"><span className="ss-brand-mark">S</span><span>Syntax<strong>Studio</strong></span></Link>
-        <div className="ss-nav-label">LEARNING SPACE</div>
-        <nav className="ss-nav">
-          <Link className="ss-nav-item" href="/"><span>⌂</span><span><b>Dashboard</b><small>Empire Hall</small></span></Link>
-          <Link className="ss-nav-item" href="/academy"><BookOpen/><span><b>Academy</b><small>Courses & paths</small></span></Link>
-          <Link className="ss-nav-item" href="/academy/python-foundations"><Code2/><span><b>Learning Room</b><small>Python foundations</small></span></Link>
-          <Link className="ss-nav-item selected" href="/studio"><Braces/><span><b>Code Studio</b><small>Practice & experiment</small></span></Link>
-        </nav>
-        <div className="studio-sidebar-tip"><Zap/><b>Build by doing.</b><p>Experiment with code, read the output and learn from every attempt.</p></div>
-        <div className="ss-account"><div className="ss-avatar">SS</div><div><b>Syntax learner</b><small>Practice workspace</small></div></div>
-      </aside>
-      <section className="ss-main">
-        <header className="ss-topbar"><Link href="/" className="academy-back"><ArrowLeft size={15}/> Dashboard</Link><div className="ss-top-actions"><span className="ss-online"><i/>Browser runtime</span><span className="ss-top-avatar">SS</span></div></header>
-        <div className="studio-content">
-          <div className="studio-heading">
-            <div><div className="lesson-breadcrumb">SYNTAX STUDIO <span>/</span> PRACTICE SPACE</div><h1>Code Studio<span>.</span></h1><p>A focused workspace to write Python, run your ideas and understand what your code does.</p></div>
-            <div className="studio-runtime-badge"><span className={status === "error" ? "runtime-dot error" : "runtime-dot"}/><div><b>PYTHON 3</b><small>{status === "loading" ? "Starting runtime…" : status === "running" ? "Executing code…" : status === "error" ? "Runtime issue" : status === "ready" ? "Runtime ready" : "Ready to initialise"}</small></div></div>
-          </div>
-          <div className="studio-toolbar">
-            <div className="studio-file-tab"><FileCode2/><span>main.py</span><i/></div>
-            <div className="studio-toolbar-actions"><span className="studio-language"><span>Py</span> Python 3 <ChevronDown size={13}/></span><button type="button" className="studio-reset" onClick={resetCode}><RotateCcw size={14}/> Reset</button><button type="button" className="studio-run" onClick={runCode} disabled={status === "loading" || status === "running"}><Play size={14} fill="currentColor"/> {status === "loading" ? "Starting…" : status === "running" ? "Running…" : "Run code"}</button></div>
-          </div>
-          <div className="studio-workbench">
-            <section className="studio-editor-panel">
-              <div className="studio-panel-head"><div><Folder size={14}/><b>EXPLORER</b></div><span>WORKSPACE</span></div>
-              <div className="studio-file-row active"><FileCode2 size={14}/><span>main.py</span><small>PY</small></div>
-              <div className="studio-editor-head"><span>main.py</span><small>Python · UTF-8</small></div>
-              <div className="studio-editor">
-                <div className="studio-line-numbers" aria-hidden="true">{Array.from({length:Math.max(lines,1)},(_,i)=><span key={i}>{i+1}</span>)}</div>
-                <textarea aria-label="Python code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} onChange={(event)=>setCode(event.target.value)} />
-              </div>
-              <div className="studio-editor-status"><span>Ln {lines}, Col 1</span><span>Spaces: 4</span><span>Python 3</span></div>
-            </section>
-            <section className="studio-output-panel">
-              <div className="studio-output-head"><div><Terminal size={15}/><b>OUTPUT TERMINAL</b><span className="studio-terminal-live">LOCAL</span></div><button type="button" onClick={clearOutput} aria-label="Clear terminal"><Trash2 size={14}/></button></div>
-              <div className="studio-terminal-body">
-                <div className="studio-terminal-command"><span>›</span> python main.py</div>
-                {output.map((line,index)=><div className="studio-output-line" key={index}>{line || " "}</div>)}
-                {hasRun && status === "ready" && <div className="studio-exit-code"><CheckCircle2 size={13}/> Process finished successfully</div>}
-                {status === "error" && <div className="studio-exit-error">Execution could not be completed.</div>}
-              </div>
-              <div className="studio-terminal-foot"><span><i/> {status === "running" || status === "loading" ? "BUSY" : status === "error" ? "CHECK RUNTIME" : "TERMINAL READY"}</span><span>Browser sandbox</span></div>
-            </section>
-          </div>
-          <div className="studio-bottom-grid">
-            <article className="studio-hint-card"><div className="studio-hint-icon"><Zap/></div><div><span className="ss-card-kicker">QUICK TIP</span><h3>Change something. Run it again.</h3><p>Try replacing <code>Developer</code> with your name. Then run the program and compare the output.</p></div></article>
-            <article className="studio-challenge-card"><div><span className="ss-card-kicker">YOUR FIRST MINI CHALLENGE</span><h3>Make the program introduce you.</h3><p>Update the name variable and add one more print statement describing what you want to build.</p><Link href="/academy/python-foundations">Review Python foundations <ArrowRight size={14}/></Link></div><div className="studio-challenge-mark">01</div></article>
-          </div>
-          <div className="studio-disclaimer">Python runs locally in a browser worker using the Pyodide runtime. Your code is not sent to the Syntax Studio server. Runtime download requires an internet connection on first use.</div>
-        </div>
-      </section>
-    </main>
-  );
+  if(language==="html"){setPreview(code);setShowPreview(true);setOutput(["HTML preview updated."]);setStatus("Preview ready");return;}
+  if(language==="css"){setPreview(`<!doctype html><html><head><style>${code.replace(/<\/style/gi,"")}</style></head><body><h1>CSS preview</h1><p>Change your CSS to see how styles affect this sample page.</p><button>Sample button</button></body></html>`);setShowPreview(true);setOutput(["CSS preview updated using a sample page."]);setStatus("Preview ready");return;}
+  setStatus("Runtime not connected");setOutput([`The ${labels[language]} editor is ready, but its secure execution engine has not been connected yet. Your code is not sent to an unsafe server.`]);
+ }
+ function reset(){setCode(templates[language]);setOutput(["Starter example restored."]);setPreview("");setShowPreview(false);setStatus("Ready");}
+ return <main className="simple-studio">
+  <header className="simple-studio-header"><Link href="/" className="personal-brand"><span className="personal-brand-mark">{"</>"}</span><span>Syntax Studio</span></Link><div className="simple-studio-head-actions"><Link href="/languages"><BookOpen size={15}/> Learning library</Link><Link href="/"><ArrowLeft size={15}/> Home</Link></div></header>
+  <div className="simple-studio-content">
+   <div className="simple-studio-title"><div><span>YOUR CODING WORKSPACE</span><h1>Write code. <em>See it work.</em></h1><p>Choose a language, edit the starter example and run it. You can experiment safely without setting up a computer.</p></div><div className="simple-runtime-status"><i className={status==="Error"?"error":""}/>{status}</div></div>
+   <div className="simple-editor-toolbar"><label htmlFor="language-select">LANGUAGE</label><select id="language-select" value={language} onChange={e=>changeLanguage(e.target.value as Language)}>{Object.entries(labels).map(([key,value])=><option value={key} key={key}>{value}</option>)}</select><span className="simple-file-name">{language==="html"?"index.html":language==="css"?"style.css":language==="javascript"?"main.js":language==="python"?"main.py":`main.${language}`}</span><button onClick={reset}><RotateCcw size={14}/> Reset</button><button className="simple-run" onClick={run}><Play size={14} fill="currentColor"/> Run</button></div>
+   <div className="simple-workspace"><section className="simple-editor-card"><div className="simple-panel-heading"><span><Code2 size={15}/> CODE EDITOR</span><small>{labels[language]} · {lines} lines</small></div><div className="simple-editor-body"><div className="simple-line-count">{Array.from({length:lines},(_,i)=><span key={i}>{i+1}</span>)}</div><textarea aria-label="Code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} onChange={e=>setCode(e.target.value)}/></div><div className="simple-editor-foot"><span>Editable starter code</span><span>UTF-8</span></div></section>
+    <section className="simple-output-card"><div className="simple-panel-heading"><span><Terminal size={15}/> {showPreview?"LIVE PREVIEW":"OUTPUT"}</span><button onClick={()=>{setOutput([]);setPreview("");setShowPreview(false);}} aria-label="Clear output"><Trash2 size={14}/></button></div>{showPreview?<iframe ref={frameRef} title="Code preview" sandbox="allow-scripts" srcDoc={preview} className="simple-preview-frame"/>:<><div className="simple-output-body"><div className="simple-output-command">› run {labels[language]}</div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{status==="Finished"&&<div className="simple-success"><CheckCircle2 size={14}/> Execution completed</div>}</div><div className="simple-output-foot"><span><i className={status==="Error"?"error":""}/>{status.toUpperCase()}</span><span>Local browser environment</span></div></>}</section>
+   </div>
+   <div className="simple-studio-help"><div><BookOpen/><span><b>Need to understand the code?</b><small>Lessons explain every line in simple language, with examples and practice.</small></span></div><Link href={language==="python"?"/academy/python-foundations":"/languages"}>{language==="python"?"Open beginner lesson":"Explore learning paths"} <ExternalLink size={14}/></Link></div>
+   {!runnable.includes(language)&&<p className="simple-runtime-note">The editor supports this language's starter code. A secure compiler/runtime for running it is still being added; we won't pretend the code ran when it didn't.</p>}
+   <div className="simple-mobile-note">Tip: on a phone, turn your device sideways for more room to edit code.</div>
+  </div>
+ </main>;
 }
