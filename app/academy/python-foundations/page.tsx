@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Code2, Lightbulb, Play, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Code2, Lightbulb, Play, Terminal } from "lucide-react";
 
 const exercises=[
  {question:"What do we call the instructions written for a computer?",choices:["A program","A monitor","A keyboard"],answer:0,why:"A program is a set of instructions that tells a computer what to do."},
