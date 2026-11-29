@@ -75,8 +75,9 @@ export default function CodeStudioPage(){
    const safeConsole={log:(...a)=>send("output",a.join(" ")),info:(...a)=>send("output",a.join(" ")),warn:(...a)=>send("output","Warning: "+a.join(" ")),error:(...a)=>send("error",a.join(" "))};
    try{const source=${safeCode};const run=new Function("console",source);run(safeConsole);send("done","JavaScript finished.");}catch(error){send("error",error&&error.stack?error.stack:String(error));}
    <\/script></body></html>`;
-   const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sandbox")return;if(event.data.type==="output")setOutput(old=>[...old,event.data.text]);if(event.data.type==="error"){setStatus("Error");setOutput(old=>[...old,event.data.text]);}if(event.data.type==="done")setStatus("Finished");};
-   window.addEventListener("message",handler);if(frameRef.current)frameRef.current.srcdoc=srcdoc;const jsTimer=window.setTimeout(()=>{if(frameRef.current)frameRef.current.srcdoc="";window.removeEventListener("message",handler);setStatus("Timed out");setOutput(old=>[...old,"JavaScript was stopped after 5 seconds to keep the workspace responsive."]);},5000);window.setTimeout(()=>{window.clearTimeout(jsTimer);window.removeEventListener("message",handler);},5100);return;
+   let jsTimer:ReturnType<typeof setTimeout>;
+   const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sandbox")return;if(event.data.type==="output")setOutput(old=>[...old,event.data.text]);if(event.data.type==="error"){window.clearTimeout(jsTimer);setStatus("Error");setOutput(old=>[...old,event.data.text]);}if(event.data.type==="done"){window.clearTimeout(jsTimer);setStatus("Finished");}};
+   window.addEventListener("message",handler);if(frameRef.current)frameRef.current.srcdoc=srcdoc;jsTimer=window.setTimeout(()=>{if(frameRef.current)frameRef.current.srcdoc="";window.removeEventListener("message",handler);setStatus("Timed out");setOutput(old=>[...old,"JavaScript was stopped after 5 seconds to keep the workspace responsive."]);},5000);window.setTimeout(()=>{window.clearTimeout(jsTimer);window.removeEventListener("message",handler);},5100);return;
   }
   if(language==="sql"){
    const safeSql=JSON.stringify(code).replace(/</g,"\\u003c");
