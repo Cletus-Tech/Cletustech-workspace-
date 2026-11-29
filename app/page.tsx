@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Code2, Download, Smartphone, Terminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Download, GraduationCap, Smartphone, Terminal, X } from "lucide-react";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -39,6 +39,7 @@ export default function Home() {
         <Link href="/languages" className="personal-choice"><div className="personal-choice-icon purple"><Code2/></div><div><h3>Learn a language</h3><p>Choose Python, JavaScript, web development and more.</p></div><ArrowRight className="choice-arrow"/></Link>
         <Link href="/studio" className="personal-choice"><div className="personal-choice-icon blue"><Terminal/></div><div><h3>Write and run code</h3><p>Open your coding workspace and experiment.</p></div><ArrowRight className="choice-arrow"/></Link>
         <Link href="/academy/python-foundations" className="personal-choice"><div className="personal-choice-icon gold"><BookOpen/></div><div><h3>Start from the basics</h3><p>Understand programming with beginner-friendly explanations.</p></div><ArrowRight className="choice-arrow"/></Link>
+        <Link href="/csc-mastery" className="personal-choice"><div className="personal-choice-icon gold"><GraduationCap/></div><div><h3>FUTA CSC Mastery Centre</h3><p>Study your complete lecture scheme with practical lessons and exam preparation.</p></div><ArrowRight className="choice-arrow"/></Link>
       </div>
     </section>
     <section className="personal-how"><div><span>MADE FOR BEGINNERS</span><h2>No experience needed.</h2><p>Every topic will be taught in small, clear steps. First understand the idea, then see it in action, practise it yourself and use it in a mini project.</p></div><div className="personal-steps"><div><b>01</b><span><strong>Understand</strong><small>Plain-language explanation and everyday examples.</small></span></div><div><b>02</b><span><strong>See it work</strong><small>Small examples explained line by line.</small></span></div><div><b>03</b><span><strong>Try it yourself</strong><small>Guided exercises with helpful feedback.</small></span></div><div><b>04</b><span><strong>Build something</strong><small>Practical projects that bring ideas together.</small></span></div></div></section>
