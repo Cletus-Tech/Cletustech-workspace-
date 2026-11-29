@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Code2, Download, Search, Smartphone, Terminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Download, Smartphone, Terminal, X } from "lucide-react";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
