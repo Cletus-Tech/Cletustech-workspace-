@@ -105,10 +105,10 @@ const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sql"
   } else if(key==="LEFT"||key==="RIGHT"){
    const pos=key==="LEFT"?Math.max(0,start-1):Math.min(code.length,end+1);
    el.focus();el.setSelectionRange(pos,pos);return;
-  } else if(key==="{}"||key==="()"||key==="[]"||key==="<>"||key==="\\"\\""){
+  } else if(key==="{}"||key==="()"||key==="[]"||key==="<>" ){
    insertion=key;nextStart=start+1;
-  } else if(key==="'" ){
-   insertion="''";nextStart=start+1;
+  } else if(key==="'"||key===String.fromCharCode(34)){
+   insertion=key+key;nextStart=start+1;
   }
   setCode(code.slice(0,start)+insertion+code.slice(end));
   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(nextStart,nextStart);});
