@@ -1,23 +1,53 @@
 # Syntax Studio
 
-A professional, practical-first coding academy and learning workspace.
+Syntax Studio is a personal, beginner-friendly coding companion. It is designed to open straight into learning and writing code, with a simple mobile-first experience.
 
 ## Product direction
-Syntax Studio moves learners from concept to confident practical work through structured lessons, guided exercises, assessments and evidence-based mastery.
 
-## First learning track
-Python Mastery is the first track. Its draft curriculum is being aligned with the CSC 201 lecture material. Older Python 2 conventions will be identified separately from modern Python 3 examples.
+- Personal app experience: no community, leaderboard, school administration or account setup in the main learning flow.
+- Clear starting point: choose a language, open the editor or begin a beginner lesson.
+- Lessons explain concepts in plain language, assume no prior experience, show worked examples and provide practice.
+- Phone-first interface with an installable Progressive Web App (PWA).
+- Code typed in the editor is saved locally on the device and can be downloaded as a source file.
+
+## Language library
+
+The learning library currently includes introductory paths for:
+- Python
+- JavaScript
+- HTML and CSS
+- Java
+- C and C++
+- PHP
+- SQL
+- TypeScript
+- Kotlin
+- C#
+
+The Python introduction is the most developed lesson at this milestone. Other language routes currently provide their first introductory lesson and a topic roadmap; their full lesson sequences still need to be written and reviewed.
+
+## Code execution
+
+- Python: Pyodide in a browser Web Worker.
+- JavaScript: isolated browser iframe.
+- HTML: sandboxed page preview.
+- CSS: sandboxed sample-page preview.
+- Java, C, C++, PHP, SQL, TypeScript, Kotlin and C#: starter code and editing are available; dedicated execution engines are not connected yet.
+
+The app must never claim that code ran when no runtime is connected. Arbitrary learner code must not be executed directly in the application server process.
+
+## Phone installation
+
+The project includes a web app manifest, app icons, service-worker registration and an app-shell cache. On supported Android browsers, use the browser's Install app / Add to Home screen option. Installation and offline behaviour must still be tested on a physical phone before being called verified.
 
 ## Stack
-- Next.js App Router, React 19 and TypeScript
-- Supabase Authentication and Postgres with Row Level Security
-- Browser-side Supabase client for the current email/password sign-in flow
-- A separately sandboxed execution service is required before arbitrary learner code can run
+
+- Next.js App Router
+- React 19
+- TypeScript
+- Browser Web Workers and sandboxed iframes for local execution
 
 ## Local development
-1. Copy `.env.example` to `.env.local`.
-2. Add your Supabase publishable key from the Supabase project Connect dialog.
-3. Install dependencies and start the app:
 
 ```bash
 npm install
@@ -26,24 +56,29 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Environment
-- `NEXT_PUBLIC_SUPABASE_URL`: project URL
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: public publishable key only
-
-Never put a Supabase secret/service-role key in a `NEXT_PUBLIC_` variable or in browser code.
-
 ## Current milestone
-- Responsive workspace dashboard and Academy route.
-- First Python learning room and initial structured lesson content.
-- Supabase learner sign-up/sign-in UI.
-- Database tables and RLS policies for learning content, submissions, progress, XP and achievements.
-- CI workflow checks TypeScript and runs a production Next.js build.
 
-The course is still a draft. Authentication needs the environment variables and the Supabase Auth redirect settings configured for the deployed domain. Progress tracking, secure grading, XP awarding and admin controls are not yet complete.
+- Personal home screen and searchable language library.
+- Beginner introduction routes for the listed languages.
+- Expanded plain-language Python foundation lesson with a knowledge check.
+- Multi-language editor with Python, JavaScript, HTML and CSS execution/preview.
+- Local code persistence and source-file download.
+- PWA installation foundation.
+- GitHub Actions checks TypeScript and builds the production Next.js app.
 
-## Security principles
-- Never trust client-submitted XP, grades or achievement claims.
-- Verify assessment outcomes on the server.
-- Never execute arbitrary student code directly inside the application server process.
-- Keep private exercise test cases inaccessible to learner clients.
-- Apply Row Level Security to exposed Supabase tables.
+## Remaining work
+
+1. Finish and quality-check the first complete learning tracks, beginning with Python, JavaScript, HTML and CSS.
+2. Connect secure browser-based or isolated runtimes for additional languages.
+3. Improve editor ergonomics on small phones, including keyboard behaviour and multi-file projects.
+4. Verify install/update/offline behaviour on Android.
+5. Prepare a distributable Android APK after the web app is stable.
+6. Test the complete app on a real phone and a low-powered laptop.
+
+## Design principles
+
+- No unnecessary dashboards or complicated navigation.
+- Use plain words before technical vocabulary, then explain the vocabulary.
+- Every lesson should include an explanation, a worked example, a line-by-line breakdown, guided practice and a practical task.
+- Never invent grades, completion, or execution results.
+- Preserve learner code locally unless the learner explicitly exports it.
