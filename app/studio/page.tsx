@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, Code2, Play, RotateCcw, Terminal, Trash2, ExternalLink } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Code2, Download, Play, RotateCcw, Terminal, Trash2, ExternalLink } from "lucide-react";
 
 type Language="python"|"javascript"|"html"|"css"|"java"|"c"|"cpp"|"php"|"sql"|"typescript"|"kotlin"|"csharp";
 type WorkerMessage={type:"ready"|"output"|"done"|"error";text?:string};
@@ -30,9 +30,28 @@ export default function CodeStudioPage(){
  const [status,setStatus]=useState("Ready");
  const [preview,setPreview]=useState("");
  const [showPreview,setShowPreview]=useState(false);
+ const [hydrated,setHydrated]=useState(false);
+ const [saved,setSaved]=useState(false);
  const workerRef=useRef<Worker|null>(null);
  const frameRef=useRef<HTMLIFrameElement|null>(null);
  const lines=useMemo(()=>code.split("\n").length,[code]);
+ useEffect(()=>{
+  const storedLanguage=localStorage.getItem("syntax-studio-language") as Language|null;
+  if(storedLanguage && Object.prototype.hasOwnProperty.call(templates,storedLanguage)){
+   setLanguage(storedLanguage);
+   setCode(localStorage.getItem("syntax-studio-code-"+storedLanguage)??templates[storedLanguage]);
+  } else {
+   const storedCode=localStorage.getItem("syntax-studio-code-python");
+   if(storedCode) setCode(storedCode);
+  }
+  setHydrated(true);
+ },[]);
+ useEffect(()=>{
+  if(!hydrated)return;
+  localStorage.setItem("syntax-studio-language",language);
+  localStorage.setItem("syntax-studio-code-"+language,code);
+  setSaved(true);
+ },[hydrated,language,code]);
  useEffect(()=>{
   const worker=new Worker("/python-worker.js");workerRef.current=worker;
   worker.onmessage=(event:MessageEvent<WorkerMessage>)=>{const msg=event.data;if(msg.type==="ready")setStatus("Ready");if(msg.type==="output")setOutput(old=>[...old,msg.text??""]);if(msg.type==="done")setStatus("Finished");if(msg.type==="error"){setStatus("Error");setOutput(old=>[...old,msg.text??"Execution error"]);}};
@@ -58,11 +77,18 @@ export default function CodeStudioPage(){
   setStatus("Runtime not connected");setOutput([`The ${labels[language]} editor is ready, but its secure execution engine has not been connected yet. Your code is not sent to an unsafe server.`]);
  }
  function reset(){setCode(templates[language]);setOutput(["Starter example restored."]);setPreview("");setShowPreview(false);setStatus("Ready");}
+ function downloadCode(){
+  const extension:Record<Language,string>={python:"py",javascript:"js",html:"html",css:"css",java:"java",c:"c",cpp:"cpp",php:"php",sql:"sql",typescript:"ts",kotlin:"kt",csharp:"cs"};
+  const blob=new Blob([code],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const link=document.createElement("a");
+  link.href=url;link.download=language==="html"?"index.html":language==="css"?"style.css":`main.${extension[language]}`;
+  link.click();URL.revokeObjectURL(url);
+ }
  return <main className="simple-studio">
   <header className="simple-studio-header"><Link href="/" className="personal-brand"><span className="personal-brand-mark">{"</>"}</span><span>Syntax Studio</span></Link><div className="simple-studio-head-actions"><Link href="/languages"><BookOpen size={15}/> Learning library</Link><Link href="/"><ArrowLeft size={15}/> Home</Link></div></header>
   <div className="simple-studio-content">
    <div className="simple-studio-title"><div><span>YOUR CODING WORKSPACE</span><h1>Write code. <em>See it work.</em></h1><p>Choose a language, edit the starter example and run it. You can experiment safely without setting up a computer.</p></div><div className="simple-runtime-status"><i className={status==="Error"?"error":""}/>{status}</div></div>
-   <div className="simple-editor-toolbar"><label htmlFor="language-select">LANGUAGE</label><select id="language-select" value={language} onChange={e=>changeLanguage(e.target.value as Language)}>{Object.entries(labels).map(([key,value])=><option value={key} key={key}>{value}</option>)}</select><span className="simple-file-name">{language==="html"?"index.html":language==="css"?"style.css":language==="javascript"?"main.js":language==="python"?"main.py":`main.${language}`}</span><button onClick={reset}><RotateCcw size={14}/> Reset</button><button className="simple-run" onClick={run}><Play size={14} fill="currentColor"/> Run</button></div>
+   <div className="simple-editor-toolbar"><label htmlFor="language-select">LANGUAGE</label><select id="language-select" value={language} onChange={e=>changeLanguage(e.target.value as Language)}>{Object.entries(labels).map(([key,value])=><option value={key} key={key}>{value}</option>)}</select><span className="simple-file-name">{saved?"Saved on this device":"Saving…"}</span><button onClick={downloadCode}><Download size={14}/> Download</button><button onClick={reset}><RotateCcw size={14}/> Reset</button><button className="simple-run" onClick={run}><Play size={14} fill="currentColor"/> Run</button></div>
    <div className="simple-workspace"><section className="simple-editor-card"><div className="simple-panel-heading"><span><Code2 size={15}/> CODE EDITOR</span><small>{labels[language]} · {lines} lines</small></div><div className="simple-editor-body"><div className="simple-line-count">{Array.from({length:lines},(_,i)=><span key={i}>{i+1}</span>)}</div><textarea aria-label="Code editor" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} onChange={e=>setCode(e.target.value)}/></div><div className="simple-editor-foot"><span>Editable starter code</span><span>UTF-8</span></div></section>
     <section className="simple-output-card"><div className="simple-panel-heading"><span><Terminal size={15}/> {showPreview?"LIVE PREVIEW":"OUTPUT"}</span><button onClick={()=>{setOutput([]);setPreview("");setShowPreview(false);}} aria-label="Clear output"><Trash2 size={14}/></button></div>{showPreview?<iframe ref={frameRef} title="Code preview" sandbox="allow-scripts" srcDoc={preview} className="simple-preview-frame"/>:<><iframe ref={frameRef} title="JavaScript sandbox" sandbox="allow-scripts" className="simple-hidden-frame"/><div className="simple-output-body"><div className="simple-output-command">› run {labels[language]}</div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{status==="Finished"&&<div className="simple-success"><CheckCircle2 size={14}/> Execution completed</div>}</div><div className="simple-output-foot"><span><i className={status==="Error"?"error":""}/>{status.toUpperCase()}</span><span>Local browser environment</span></div></>}</section>
    </div>
