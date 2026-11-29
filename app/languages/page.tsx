@@ -7,17 +7,17 @@ import { ArrowLeft, ArrowRight, Braces, Code2, Globe, Search, Smartphone, Termin
 
 const languages=[
  {name:"Python",tag:"PY",kind:"Programming",level:"Beginner friendly",description:"Start with simple instructions, variables, decisions, loops and useful programs.",tone:"python",status:"Ready to learn",href:"/academy/python-foundations"},
- {name:"JavaScript",tag:"JS",kind:"Programming",level:"Beginner friendly",description:"Make websites interactive and learn the language of the modern web.",tone:"javascript",status:"Learning path next",href:"/studio"},
- {name:"HTML",tag:"HTML",kind:"Web development",level:"Beginner friendly",description:"Structure web pages with headings, paragraphs, images, links and forms.",tone:"html",status:"Learning path next",href:"/studio"},
- {name:"CSS",tag:"CSS",kind:"Web development",level:"Beginner friendly",description:"Style web pages with colour, spacing, layouts, responsive design and animation.",tone:"css",status:"Learning path next",href:"/studio"},
- {name:"Java",tag:"JV",kind:"Programming",level:"Beginner to advanced",description:"Learn object-oriented programming and build structured applications.",tone:"java",status:"Coming into the library",href:"/studio"},
- {name:"C",tag:"C",kind:"Programming",level:"Beginner to advanced",description:"Understand the foundations of programming, memory and efficient code.",tone:"c",status:"Coming into the library",href:"/studio"},
- {name:"C++",tag:"C++",kind:"Programming",level:"Beginner to advanced",description:"Build on C with object-oriented programming and powerful abstractions.",tone:"cpp",status:"Coming into the library",href:"/studio"},
- {name:"PHP",tag:"PHP",kind:"Web development",level:"Beginner to advanced",description:"Learn server-side programming and how dynamic websites work.",tone:"php",status:"Coming into the library",href:"/studio"},
- {name:"SQL",tag:"SQL",kind:"Databases",level:"Beginner friendly",description:"Store, organise and retrieve information from relational databases.",tone:"sql",status:"Coming into the library",href:"/studio"},
- {name:"TypeScript",tag:"TS",kind:"Programming",level:"Intermediate",description:"Write safer JavaScript with types and better developer tools.",tone:"typescript",status:"Coming into the library",href:"/studio"},
- {name:"Kotlin",tag:"KT",kind:"Mobile development",level:"Beginner to advanced",description:"Explore modern Android development and application logic.",tone:"kotlin",status:"Coming into the library",href:"/studio"},
- {name:"C#",tag:"C#",kind:"Programming",level:"Beginner to advanced",description:"Build applications with Microsoft's modern object-oriented language.",tone:"csharp",status:"Coming into the library",href:"/studio"}
+ {name:"JavaScript",tag:"JS",kind:"Programming",level:"Beginner friendly",description:"Make websites interactive and learn the language of the modern web.",tone:"javascript",status:"Learning path next",href:"/learn/javascript"},
+ {name:"HTML",tag:"HTML",kind:"Web development",level:"Beginner friendly",description:"Structure web pages with headings, paragraphs, images, links and forms.",tone:"html",status:"Learning path next",href:"/learn/html"},
+ {name:"CSS",tag:"CSS",kind:"Web development",level:"Beginner friendly",description:"Style web pages with colour, spacing, layouts, responsive design and animation.",tone:"css",status:"Learning path next",href:"/learn/css"},
+ {name:"Java",tag:"JV",kind:"Programming",level:"Beginner to advanced",description:"Learn object-oriented programming and build structured applications.",tone:"java",status:"Coming into the library",href:"/learn/java"},
+ {name:"C",tag:"C",kind:"Programming",level:"Beginner to advanced",description:"Understand the foundations of programming, memory and efficient code.",tone:"c",status:"Coming into the library",href:"/learn/c"},
+ {name:"C++",tag:"C++",kind:"Programming",level:"Beginner to advanced",description:"Build on C with object-oriented programming and powerful abstractions.",tone:"cpp",status:"Coming into the library",href:"/learn/cpp"},
+ {name:"PHP",tag:"PHP",kind:"Web development",level:"Beginner to advanced",description:"Learn server-side programming and how dynamic websites work.",tone:"php",status:"Coming into the library",href:"/learn/php"},
+ {name:"SQL",tag:"SQL",kind:"Databases",level:"Beginner friendly",description:"Store, organise and retrieve information from relational databases.",tone:"sql",status:"Coming into the library",href:"/learn/sql"},
+ {name:"TypeScript",tag:"TS",kind:"Programming",level:"Intermediate",description:"Write safer JavaScript with types and better developer tools.",tone:"typescript",status:"Coming into the library",href:"/learn/typescript"},
+ {name:"Kotlin",tag:"KT",kind:"Mobile development",level:"Beginner to advanced",description:"Explore modern Android development and application logic.",tone:"kotlin",status:"Coming into the library",href:"/learn/kotlin"},
+ {name:"C#",tag:"C#",kind:"Programming",level:"Beginner to advanced",description:"Build applications with Microsoft's modern object-oriented language.",tone:"csharp",status:"Coming into the library",href:"/learn/csharp"}
 ];
 
 export default function LanguagesPage(){
