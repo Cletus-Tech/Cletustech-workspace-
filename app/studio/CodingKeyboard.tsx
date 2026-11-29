@@ -7,7 +7,7 @@ type CodingKeyboardProps = { onKey: (key: string) => void };
 
 const letterRows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const numberRows = ["1234567890", "-/:;()$&@"];
-const symbolRows = ["[]{}#%^*+=", "_\\|~<>€£¥•", ".,?!'""".replace('"', ''));
+const symbolRows = ["[]{}#%^*+=", "_\\|~<>€£¥•", ".,?!'\"" + String.fromCharCode(96)];
 const codingRows = [
   ["TAB", "{}", "()", "[]", "<>", "=", "+", "-"],
   ["*", "/", "%", ";", ":", "'", '"', "\u0060"],
