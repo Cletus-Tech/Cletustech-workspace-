@@ -102,9 +102,20 @@ export default function CSCMasteryPage() {
   function markComplete(){setCompleted(old=>old.includes(lessonId)?old:[...old,lessonId]);}
   return <main className="csc-mastery-page">
     <header className="csc-mastery-header"><Link href="/" className="csc-back-link"><ArrowLeft size={17}/> Syntax Studio</Link><span><GraduationCap size={17}/> FUTA CSC · PYTHON</span></header>
-    <section className="csc-mastery-hero"><div className="csc-course-kicker">YOUR LECTURE NOTES · 150 PAGES · 11 LECTURES</div><h1>CSC Mastery <em>Centre</em></h1><p>A guided, practical study space following the order and subject matter of your uploaded FUTA lecture slides. Learn a concept, run an example, solve a task and check your understanding.</p><div className="csc-course-tags"><span>Slide order</span><span>Practical lessons</span><span>Mastery checks</span><span>Exam revision</span></div></section>
+    <section className="csc-mastery-hero"><div className="csc-course-kicker">YOUR LECTURE NOTES · 150 PAGES · 11 LECTURES</div><h1>CSC Mastery <em>Centre</em></h1><p>A guided, practical study space following the order and subject matter of your uploaded FUTA lecture slides. Learn a concept, run an example, solve a task and check your understanding.</p><div className="csc-course-tags"><span>Slide order</span><span>Practical lessons</span><span>Mastery checks</span><button className="csc-exam-launch" onClick={()=>{setShowExam(v=>!v);setExamSubmitted(false);}}>{showExam?"Return to lessons":"Take 11-question mock exam"}</button></div></section>
     <section className="csc-progress-strip"><div><strong>{done} / {total}</strong><span>lessons completed</span></div><div className="csc-progress-track"><i style={{width:(done/total*100)+"%"}}/></div><span>{Math.round(done/total*100)}%</span></section>
-    <div className="csc-course-layout">
+    {showExam ? <section className="csc-topic-card csc-mock-exam">
+      <div className="csc-topic-card-top"><span><Trophy size={15}/> LECTURE-WIDE MOCK EXAM</span><span>11 QUESTIONS</span></div>
+      <h3>CSC Python Mastery Test</h3>
+      <p className="csc-explanation">One question from each lecture, in course order. Choose one answer per question, then submit to see your score and explanations. Try this after studying all 11 lectures.</p>
+      {examQuestions.map((q,i)=><div className="csc-exam-question" key={q.name}>
+        <strong>{i+1}. {q.question}</strong>
+        <div className="csc-quiz-options">{q.choices.map((choice,j)=><button key={choice} className={examAnswers[i]===j?"selected":""} onClick={()=>{setExamAnswers(old=>({...old,[i]:j}));setExamSubmitted(false);}}>{String.fromCharCode(65+j)}. {choice}</button>)}</div>
+        {examSubmitted&&<p className={examAnswers[i]===q.answer?"csc-answer-correct":"csc-answer-wrong"}>{examAnswers[i]===q.answer?"Correct. ":"Incorrect. "}{q.why}</p>}
+      </div>)}
+      <div className="csc-exam-actions"><button className="csc-check-answer" disabled={Object.keys(examAnswers).length!==examQuestions.length} onClick={()=>setExamSubmitted(true)}>Submit mock exam</button><button className="csc-lesson-navigation-button" onClick={()=>{setExamAnswers({});setExamSubmitted(false);}}>Reset answers</button></div>
+      {examSubmitted&&<div className="csc-exam-result"><Trophy size={19}/><strong>{examQuestions.filter((q,i)=>examAnswers[i]===q.answer).length} / {examQuestions.length} correct</strong><span>{Math.round(examQuestions.filter((q,i)=>examAnswers[i]===q.answer).length/examQuestions.length*100)}% score</span></div>}
+    </section> : <div className="csc-course-layout">
       <aside className="csc-unit-sidebar"><div className="csc-sidebar-title">LECTURE CONTENT <small>11 LECTURES</small></div>{units.map((u,i)=><button key={u.title} className={unitIndex===i?"csc-unit-button active":"csc-unit-button"} onClick={()=>openUnit(i)}><span className="csc-unit-number">{String(i+1).padStart(2,"0")}</span><span className="csc-unit-name">{u.title.replace(/^Lecture \d+ · /,"")}<small>{u.lessons.length} lessons · {u.pages}</small></span><ChevronRight size={15}/></button>)}</aside>
       <section className="csc-lesson-area">
         <div className="csc-lesson-heading"><span>{unit.title.toUpperCase()} · {unit.pages}</span><h2>{unit.title.replace(/^Lecture \d+ · /,"")}</h2><p>{unit.summary}</p></div>
