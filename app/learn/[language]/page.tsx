@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Code2, Lightbulb, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Code2, Lightbulb, Play } from "lucide-react";
 
 const courses:Record<string,{name:string;category:string;intro:string;plain:string;example:string;explain:string;uses:string;topics:string[]}> = {
  javascript:{name:"JavaScript",category:"WEB PROGRAMMING",intro:"Make websites respond to people.",plain:"JavaScript is a programming language that lets a website do things instead of only showing information. It can respond when someone clicks a button, check a form, update a page and communicate with a server.",example:'const name = "Ada";\nconsole.log("Hello, " + name + "!");',explain:"const creates a variable, which is a named place to keep information. name is the variable's name. The text in quotation marks is a string. console.log() displays a message in the browser's developer console.",uses:"Interactive websites, web applications, server programs, mobile apps and browser tools.",topics:["What JavaScript does","Values and variables","Strings and numbers","Conditions and decisions","Loops","Functions","Working with web pages"]},
