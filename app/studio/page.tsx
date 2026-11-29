@@ -101,10 +101,20 @@ export default function CodeStudioPage(){
   const el=editorRef.current;if(!el)return;
   const start=el.selectionStart;const end=el.selectionEnd;
   let insertion=key;let nextStart=start+key.length;
-  if(key==="TAB")insertion="    ";
-  else if(key==="ENTER"){const line=code.slice(0,start).split("\\n").pop()??"";const indent=line.match(/^\\s*/)?.[0]??"";insertion="\\n"+indent+(line.trimEnd().endsWith("{")?"    ":"");nextStart=start+insertion.length;}
-  else if(key==="BACKSPACE"){if(start===end&&start>0){setCode(code.slice(0,start-1)+code.slice(end));nextStart=start-1;}else{setCode(code.slice(0,start)+code.slice(end));nextStart=start;}requestAnimationFrame(()=>{el.focus();el.setSelectionRange(nextStart,nextStart);});return;}
-  else if(key==="LEFT"||key==="RIGHT"){const pos=key==="LEFT"?Math.max(0,start-1):Math.min(code.length,end+1);el.focus();el.setSelectionRange(pos,pos);return;}
+  if(key==="TAB"){insertion="    ";nextStart=start+4;}
+  else if(key==="ENTER"){
+   const line=code.slice(0,start).split(String.fromCharCode(10)).pop()??"";
+   const indent=line.match(/^\s*/)?.[0]??"";
+   insertion=String.fromCharCode(10)+indent+(line.trimEnd().endsWith("{")?"    ":"");
+   nextStart=start+insertion.length;
+  } else if(key==="BACKSPACE"){
+   if(start===end&&start>0){setCode(code.slice(0,start-1)+code.slice(end));nextStart=start-1;}
+   else{setCode(code.slice(0,start)+code.slice(end));nextStart=start;}
+   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(nextStart,nextStart);});return;
+  } else if(key==="LEFT"||key==="RIGHT"){
+   const pos=key==="LEFT"?Math.max(0,start-1):Math.min(code.length,end+1);
+   el.focus();el.setSelectionRange(pos,pos);return;
+  }
   setCode(code.slice(0,start)+insertion+code.slice(end));
   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(nextStart,nextStart);});
  }
