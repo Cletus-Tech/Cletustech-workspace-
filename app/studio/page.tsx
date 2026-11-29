@@ -94,7 +94,7 @@ export default function CodeStudioPage(){
    window.addEventListener("message",handler);if(frameRef.current)frameRef.current.srcdoc=srcdoc;window.setTimeout(()=>window.removeEventListener("message",handler),10000);return;
   }
   if(language==="html"){setPreview(code);setShowPreview(true);setOutput(["HTML preview updated."]);setStatus("Preview ready");return;}
-  if(language==="css"){setPreview(`<!doctype html><html><head><style>${code.replace(new RegExp("<" + "/style","gi"),"")}</style></head><body><h1>CSS preview</h1><p>Change your CSS to see how styles affect this sample page.</p><button>Sample button</button></body></html>`);setShowPreview(true);setOutput(["CSS preview updated using a sample page."]);setStatus("Preview ready");return;}
+  if(language==="css"){const styleClose="<"+"/style>";const safeCss=code.split("<"+"/style").join("");const previewDoc="<!doctype html><html><head><style>"+safeCss+styleClose+"</head><body><h1>CSS preview</h1><p>Change your CSS to see how styles affect this sample page.</p><button>Sample button</button></body></html>";setPreview(previewDoc);setShowPreview(true);setOutput(["CSS preview updated using a sample page."]);setStatus("Preview ready");return;}
   setStatus("Runtime not connected");setOutput([`The ${labels[language]} editor is ready, but its secure execution engine has not been connected yet. Your code is not sent to an unsafe server.`]);
  }
  function insertKey(key:string){
