@@ -72,7 +72,7 @@ export default function CodeStudioPage(){
   setOutput([]);setStatus("Running");
   if(language==="python"){if(!workerRef.current){setStatus("Unavailable");setOutput(["Python runtime is not ready. Refresh and try again."]);return;}workerRef.current.postMessage({type:"run",code});executionTimerRef.current=setTimeout(()=>{workerRef.current?.terminate();workerRef.current=null;setStatus("Timed out");setOutput(old=>[...old,"This program took too long (8 seconds), so it was stopped to keep the editor responsive. Refresh the page to restart Python."]);},8000);return;}
   if(language==="javascript"){
-   const safeCode=JSON.stringify(code).replace(/</g,"\\u003c");
+   const safeCode=JSON.stringify(code).split("<").join("\\u003c")
    const srcdoc=`<!doctype html><html><body><script>
    const send=(type,text)=>parent.postMessage({source:"syntax-studio-sandbox",type,text:String(text)},"*");
    const safeConsole={log:(...a)=>send("output",a.join(" ")),info:(...a)=>send("output",a.join(" ")),warn:(...a)=>send("output","Warning: "+a.join(" ")),error:(...a)=>send("error",a.join(" "))};
@@ -83,7 +83,7 @@ export default function CodeStudioPage(){
    window.addEventListener("message",handler);if(frameRef.current)frameRef.current.srcdoc=srcdoc;jsTimer=window.setTimeout(()=>{if(frameRef.current)frameRef.current.srcdoc="";window.removeEventListener("message",handler);setStatus("Timed out");setOutput(old=>[...old,"JavaScript was stopped after 5 seconds to keep the workspace responsive."]);},5000);window.setTimeout(()=>{window.clearTimeout(jsTimer);window.removeEventListener("message",handler);},5100);return;
   }
   if(language==="sql"){
-   const safeSql=JSON.stringify(code).replace(/</g,"\\u003c");
+   const safeSql=JSON.stringify(code).split("<").join("\\u003c")
    const srcdoc=`<!doctype html><html><body><script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"><\\/script><script>
    const send=(type,text)=>parent.postMessage({source:"syntax-studio-sql",type,text:String(text)},"*");
    initSqlJs({locateFile:file=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+file}).then(SQL=>{
