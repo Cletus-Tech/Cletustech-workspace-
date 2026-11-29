@@ -105,7 +105,7 @@ export default function CodeStudioPage(){
   if(key==="TAB"){insertion="    ";nextStart=start+4;}
   else if(key==="ENTER"){
    const line=code.slice(0,start).split(String.fromCharCode(10)).pop()??"";
-   const indent=line.match(/^\s*/)?.[0]??"";
+   let indent="";for(const character of line){if(character===" "||character==="\t")indent+=character;else break;}
    insertion=String.fromCharCode(10)+indent+(line.trimEnd().endsWith("{")?"    ":"");
    nextStart=start+insertion.length;
   } else if(key==="BACKSPACE"){
