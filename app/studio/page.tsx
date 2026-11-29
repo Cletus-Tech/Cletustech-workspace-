@@ -91,7 +91,7 @@ const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sql"
   const el=editorRef.current;if(!el)return;
   const start=el.selectionStart;const end=el.selectionEnd;
   let insertion=key;let nextStart=start+key.length;
-  if(key==="SPACE")insertion=" ";
+  if(key==="SPACE"){insertion=" ";nextStart=start+1;}
   else if(key==="TAB"){insertion="    ";nextStart=start+4;}
   else if(key==="ENTER"){
    const line=code.slice(0,start).split(String.fromCharCode(10)).pop()??"";
