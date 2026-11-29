@@ -41,16 +41,20 @@ export default function CodeStudioPage(){
  const frameRef=useRef<HTMLIFrameElement|null>(null);
 
  useEffect(()=>{
-  const requestedLanguage=new URLSearchParams(window.location.search).get("language") as Language|null;
+  const params=new URLSearchParams(window.location.search);
+  const requestedLanguage=params.get("language") as Language|null;
+  const exerciseCode=params.get("code");
   const storedLanguage=localStorage.getItem("syntax-studio-language") as Language|null;
   const initialLanguage=requestedLanguage && Object.prototype.hasOwnProperty.call(templates,requestedLanguage)?requestedLanguage:storedLanguage;
   if(initialLanguage && Object.prototype.hasOwnProperty.call(templates,initialLanguage)){
    setLanguage(initialLanguage);
-   setCode(localStorage.getItem("syntax-studio-code-"+initialLanguage)??templates[initialLanguage]);
+   setCode(exerciseCode!==null?exerciseCode:(localStorage.getItem("syntax-studio-code-"+initialLanguage)??templates[initialLanguage]));
   } else {
    const storedCode=localStorage.getItem("syntax-studio-code-python");
    if(storedCode) setCode(storedCode);
   }
+  const contextName=params.get("context");
+  if(contextName) setOutput(["Practice workspace opened for: "+contextName,"Your lesson code is loaded. Edit it, then press Run."]);
   setHydrated(true);
  },[]);
  useEffect(()=>{
