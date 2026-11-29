@@ -27,6 +27,7 @@ const labels:Record<Language,string>={python:"Python 3",javascript:"JavaScript",
 const runnable:Language[]=["python","javascript","html","css","sql"];
 export default function CodeStudioPage(){
  const [language,setLanguage]=useState<Language>("python");
+ const [workspaceKey,setWorkspaceKey]=useState("python");
  const [code,setCode]=useState(templates.python);
  const [output,setOutput]=useState<string[]>(["Choose a language, edit the example and press Run."]);
  const [status,setStatus]=useState("Ready");
@@ -44,11 +45,15 @@ export default function CodeStudioPage(){
   const params=new URLSearchParams(window.location.search);
   const requestedLanguage=params.get("language") as Language|null;
   const exerciseCode=params.get("code");
+  const source=params.get("source");
+  const lesson=params.get("lesson");
   const storedLanguage=localStorage.getItem("syntax-studio-language") as Language|null;
   const initialLanguage=requestedLanguage && Object.prototype.hasOwnProperty.call(templates,requestedLanguage)?requestedLanguage:storedLanguage;
   if(initialLanguage && Object.prototype.hasOwnProperty.call(templates,initialLanguage)){
    setLanguage(initialLanguage);
-   setCode(exerciseCode!==null?exerciseCode:(localStorage.getItem("syntax-studio-code-"+initialLanguage)??templates[initialLanguage]));
+   const key=source==="csc-mastery"&&lesson?("python-csc-"+lesson):initialLanguage;
+   setWorkspaceKey(key);
+   setCode(localStorage.getItem("syntax-studio-code-"+key)??(exerciseCode!==null?exerciseCode:(localStorage.getItem("syntax-studio-code-"+initialLanguage)??templates[initialLanguage])));
   } else {
    const storedCode=localStorage.getItem("syntax-studio-code-python");
    if(storedCode) setCode(storedCode);
@@ -60,9 +65,9 @@ export default function CodeStudioPage(){
  useEffect(()=>{
   if(!hydrated)return;
   localStorage.setItem("syntax-studio-language",language);
-  localStorage.setItem("syntax-studio-code-"+language,code);
+  localStorage.setItem("syntax-studio-code-"+workspaceKey,code);
   setSaved(true);
- },[hydrated,language,code]);
+ },[hydrated,language,workspaceKey,code]);
  useEffect(()=>{
   const attachWorker=()=>{
    const worker=new Worker("/python-worker.js");workerRef.current=worker;
@@ -72,7 +77,7 @@ export default function CodeStudioPage(){
   attachWorker();
   return()=>{if(executionTimerRef.current)clearTimeout(executionTimerRef.current);workerRef.current?.terminate();workerRef.current=null;};
  },[]);
- function changeLanguage(value:Language){setLanguage(value);setCode(templates[value]);setOutput([value==="python"?"Python runs in a browser-based Python runtime.":value==="javascript"?"JavaScript runs inside an isolated browser frame.":value==="html"||value==="css"?"Your web page preview will appear here.":"This language's compiler/runtime is not connected yet. The starter code is provided for learning and editing."]);setPreview("");setShowPreview(false);setStatus("Ready");}
+ function changeLanguage(value:Language){setLanguage(value);setWorkspaceKey(value);setCode(localStorage.getItem("syntax-studio-code-"+value)??templates[value]);setOutput([value==="python"?"Python runs in a browser-based Python runtime.":value==="javascript"?"JavaScript runs inside an isolated browser frame.":value==="html"||value==="css"?"Your web page preview will appear here.":"This language's compiler/runtime is not connected yet. The starter code is provided for learning and editing."]);setPreview("");setShowPreview(false);setStatus("Ready");}
  function run(){
   setOutput([]);setStatus("Running");
   if(language==="python"){if(!workerRef.current){setStatus("Unavailable");setOutput(["Python runtime is not ready. Refresh and try again."]);return;}workerRef.current.postMessage({type:"run",code});executionTimerRef.current=setTimeout(()=>{workerRef.current?.terminate();workerRef.current=null;setStatus("Timed out");setOutput(old=>[...old,"This program took too long (8 seconds), so it was stopped to keep the editor responsive. Refresh the page to restart Python."]);},8000);return;}
