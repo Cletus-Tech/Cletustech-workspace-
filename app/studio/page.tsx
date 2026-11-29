@@ -132,18 +132,47 @@ export default function CodeStudioPage(){
    <div className="simple-studio-title"><div><span>YOUR CODING WORKSPACE</span><h1>Write code. <em>See it work.</em></h1><p>Choose a language, edit the starter example and run it. You can experiment safely without setting up a computer.</p></div><div className="simple-runtime-status"><i className={status==="Error"?"error":""}/>{status}</div></div>
    <div className="simple-editor-toolbar"><label htmlFor="language-select">LANGUAGE</label><select id="language-select" value={language} onChange={e=>changeLanguage(e.target.value as Language)}>{Object.entries(labels).map(([key,value])=><option value={key} key={key}>{value}</option>)}</select><span className="simple-file-name">{saved?"Saved on this device":"Saving…"}</span><button onClick={downloadCode}><Download size={14}/> Download</button><button onClick={reset}><RotateCcw size={14}/> Reset</button><button className="simple-run" onClick={run}><Play size={14} fill="currentColor"/> Run</button></div>
     <section className="simple-code-editor">
-     <div className="simple-code-editor-heading"><span>CODE EDITOR</span><button type="button" onClick={()=>setKeyboardOpen(open=>!open)}>{keyboardOpen?"Hide coding keys":"Show coding keys"}</button></div>
-     <textarea ref={editorRef} className="simple-code-textarea" value={code} readOnly inputMode="none" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Code editor" />
-     {keyboardOpen&&<div className="simple-coding-keyboard" aria-label="Syntax Studio coding keyboard">
-      {[
-       ["TAB","{}","()","[]","<>","=","+","-"],
-       ["*","/","%",";",":","'","QUOTE","BACKTICK"],
-       ["_","&","|","!","?",",",".","BACKSPACE"],
-       ["LEFT","RIGHT","ENTER"]
-      ].map((row,index)=><div className="simple-key-row" key={index}>{row.map(raw=>{const key=raw==="QUOTE"?'"':raw==="BACKTICK"?String.fromCharCode(96):raw;return <button type="button" key={raw} onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(key)}>{raw==="BACKSPACE"?"⌫":raw==="ENTER"?"↵":raw==="LEFT"?"←":raw==="RIGHT"?"→":raw==="TAB"?"Tab":key}</button>;})}</div>)}
-     </div>}
-    </section>
-    <section className="simple-output-card"><div className="simple-panel-heading"><span><Terminal size={15}/> {showPreview?"LIVE PREVIEW":"OUTPUT"}</span><button onClick={()=>{setOutput([]);setPreview("");setShowPreview(false);}} aria-label="Clear output"><Trash2 size={14}/></button></div>{showPreview?<iframe ref={frameRef} title="Code preview" sandbox="allow-scripts" srcDoc={preview} className="simple-preview-frame"/>:<><iframe ref={frameRef} title="JavaScript sandbox" sandbox="allow-scripts" className="simple-hidden-frame"/><div className="simple-output-body"><div className="simple-output-command">› run {labels[language]}</div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{status==="Finished"&&<div className="simple-success"><CheckCircle2 size={14}/> Execution completed</div>}</div><div className="simple-output-foot"><span><i className={status==="Error"?"error":""}/>{status.toUpperCase()}</span><span>Local browser environment</span></div></>}</section>
+<div className="simple-code-editor-heading"><span>CODE EDITOR</span><button type="button" onClick={()=>setKeyboardOpen(!keyboardOpen)}>{keyboardOpen?"Hide coding keys":"Show coding keys"}</button></div>
+<textarea ref={editorRef} className="simple-code-textarea" value={code} readOnly={true} inputMode="none" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Code editor" />
+{keyboardOpen ? <div className="simple-coding-keyboard" aria-label="Syntax Studio coding keyboard">
+<div className="simple-key-row">
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("TAB")}>Tab</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("{}")}>{"{}"}</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("()")}>{"()"}</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("[]")}>{"[]"}</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("<>")}>{"<>"}</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("=")}>=</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("+")}>+</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("-")}>-</button>
+</div>
+<div className="simple-key-row">
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("*")}>*</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("/")}>/</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("%")}>%</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(";")}>;</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(":")}>:</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("'")}>'</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey('"')}>{"\""}</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(String.fromCharCode(96))}>{"`"}</button>
+</div>
+<div className="simple-key-row">
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("_")}>_</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("&")}>&amp;</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("|")}>|</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("!")}>!</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("?")}>?</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(",")}>,</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey(".")}>.</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("BACKSPACE")}>⌫</button>
+</div>
+<div className="simple-key-row">
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("LEFT")}>←</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("RIGHT")}>→</button>
+<button type="button" onPointerDown={e=>e.preventDefault()} onClick={()=>insertKey("ENTER")}>↵ Enter</button>
+</div>
+</div> : null}
+</section>
+<section className="simple-output-card"><div className="simple-panel-heading"><span><Terminal size={15}/> {showPreview?"LIVE PREVIEW":"OUTPUT"}</span><button onClick={()=>{setOutput([]);setPreview("");setShowPreview(false);}} aria-label="Clear output"><Trash2 size={14}/></button></div>{showPreview?<iframe ref={frameRef} title="Code preview" sandbox="allow-scripts" srcDoc={preview} className="simple-preview-frame"/>:<><iframe ref={frameRef} title="JavaScript sandbox" sandbox="allow-scripts" className="simple-hidden-frame"/><div className="simple-output-body"><div className="simple-output-command">› run {labels[language]}</div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{status==="Finished"&&<div className="simple-success"><CheckCircle2 size={14}/> Execution completed</div>}</div><div className="simple-output-foot"><span><i className={status==="Error"?"error":""}/>{status.toUpperCase()}</span><span>Local browser environment</span></div></>}</section>
    </div>
    <div className="simple-studio-help"><div><BookOpen/><span><b>Need to understand the code?</b><small>Lessons explain every line in simple language, with examples and practice.</small></span></div><Link href={language==="python"?"/academy/python-foundations":"/languages"}>{language==="python"?"Open beginner lesson":"Explore learning paths"} <ExternalLink size={14}/></Link></div>
    {!runnable.includes(language)&&<p className="simple-runtime-note">The editor supports this language's starter code. A secure compiler/runtime for running it is still being added; we won't pretend the code ran when it didn't.</p>}
