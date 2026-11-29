@@ -99,7 +99,8 @@ export default function CSCMasteryPage() {
   const [examSubmitted,setExamSubmitted] = useState(false);
   const [unitIndex,setUnitIndex] = useState(0);
   const [lessonIndex,setLessonIndex] = useState(0);
-  const [completed,setCompleted] = useState<string[]>([]);\n  useEffect(() => { try { const saved = window.localStorage.getItem("futa-csc-mastery-completed"); if (saved) setCompleted(JSON.parse(saved)); } catch {} }, []);\n  useEffect(() => { try { window.localStorage.setItem("futa-csc-mastery-completed", JSON.stringify(completed)); } catch {} }, [completed]);
+  const [completed,setCompleted] = useState<string[]>([]);
+  useEffect(() => { try { const saved = window.localStorage.getItem("futa-csc-mastery-completed"); if (saved) setCompleted(JSON.parse(saved)); } catch {} }, []);\n  useEffect(() => { try { window.localStorage.setItem("futa-csc-mastery-completed", JSON.stringify(completed)); } catch {} }, [completed]);
   const [selected,setSelected] = useState<number|null>(null);
   const [checked,setChecked] = useState(false);
   const unit = units[unitIndex];
