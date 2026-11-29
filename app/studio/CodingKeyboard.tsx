@@ -6,7 +6,7 @@ type KeyboardMode = "ABC" | "123" | "SYM" | "CODE";
 type CodingKeyboardProps = { onKey: (key: string) => void };
 
 const letterRows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
-const numberRows = ["1234567890", "-/:;()$&@"];
+const numberRows = ["123", "456", "789", "0.-+*/"];
 const symbolRows = ["[]{}#%^*+=", "_\\|~<>€£¥•", ".,?!'\"" + String.fromCharCode(96)];
 const codingRows = [
   ["TAB", "{}", "()", "[]", "<>", "=", "+", "-"],
