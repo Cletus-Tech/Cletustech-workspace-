@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Braces, Code2, Globe, Search, Smartphone, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Code2, Search, Smartphone } from "lucide-react";
 
 const languages=[
  {name:"Python",tag:"PY",kind:"Programming",level:"Beginner friendly",description:"Start with simple instructions, variables, decisions, loops and useful programs.",tone:"python",status:"Ready to learn",href:"/academy/python-foundations"},
