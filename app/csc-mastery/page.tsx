@@ -146,7 +146,7 @@ export default function CSCMasteryPage() {
         </article>
         <div className="csc-lesson-navigation"><button disabled={unitIndex===0&&lessonIndex===0} onClick={()=>move(false)}>← Previous lesson</button><button disabled={unitIndex===units.length-1&&lessonIndex===unit.lessons.length-1} onClick={()=>move(true)}>Next lesson →</button></div>
       </section>
-    </div>
+    </div>}
     <footer className="csc-mastery-footer">Syntax Studio <span>FUTA CSC · Understand it. Code it. Master it.</span></footer>
   </main>;
 }
