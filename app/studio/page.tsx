@@ -91,10 +91,11 @@ const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sql"
   const el=editorRef.current;if(!el)return;
   const start=el.selectionStart;const end=el.selectionEnd;
   let insertion=key;let nextStart=start+key.length;
-  if(key==="TAB"){insertion="    ";nextStart=start+4;}
+  if(key==="SPACE")insertion=" ";
+  else if(key==="TAB"){insertion="    ";nextStart=start+4;}
   else if(key==="ENTER"){
    const line=code.slice(0,start).split(String.fromCharCode(10)).pop()??"";
-   let indent="";for(const character of line){if(character===" "||character==="\t")indent+=character;else break;}
+   let indent="";for(const character of line){if(character===" "||character==="\\t")indent+=character;else break;}
    insertion=String.fromCharCode(10)+indent+(line.trimEnd().endsWith("{")?"    ":"");
    nextStart=start+insertion.length;
   } else if(key==="BACKSPACE"){
@@ -104,6 +105,10 @@ const handler=(event:MessageEvent)=>{if(event.data?.source!=="syntax-studio-sql"
   } else if(key==="LEFT"||key==="RIGHT"){
    const pos=key==="LEFT"?Math.max(0,start-1):Math.min(code.length,end+1);
    el.focus();el.setSelectionRange(pos,pos);return;
+  } else if(key==="{}"||key==="()"||key==="[]"||key==="<>"||key==="\\"\\""){
+   insertion=key;nextStart=start+1;
+  } else if(key==="'" ){
+   insertion="''";nextStart=start+1;
   }
   setCode(code.slice(0,start)+insertion+code.slice(end));
   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(nextStart,nextStart);});
