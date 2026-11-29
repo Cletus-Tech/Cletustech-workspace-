@@ -1,64 +1,114 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, Code2, FileUp, GraduationCap, Layers3, Target } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, BookOpen, CheckCircle2, ChevronDown, Code2, GraduationCap, Play, Target } from "lucide-react";
+
+const units = [
+  { title: "Introduction to Python", pages: "Slides 2–5", summary: "Python is a high-level, interpreted, dynamically typed language. The slides highlight its readable syntax, open-source nature, portability, extensibility and support for structured, object-oriented and functional programming.", topics: [
+    { name: "What Python is and its features", explain: "Python lets you express a task with relatively little code. It runs through an interpreter and has a large collection of reusable libraries.", code: "print(\"Welcome to Python\")\nprint(2 + 3)", output: "Welcome to Python\n5", task: "Print your name, department and the result of 25 × 4." },
+    { name: "Development tools", explain: "The slides distinguish text editors from IDEs. An editor is where you write code; an IDE combines editing with tools such as running, debugging and code assistance.", code: "# Your first saved program\nname = \"Ada\"\nprint(\"Hello, \" + name)", output: "Hello, Ada", task: "Create and run a saved program that prints three lines about you." }
+  ]},
+  { title: "Python Basics and Variables", pages: "Slide 6–7", summary: "Python is case-sensitive and indentation/whitespace matter. Variables are names that refer to values; Python determines their type dynamically when values are assigned.", topics: [
+    { name: "Case sensitivity and indentation", explain: "Names such as score, Score and SCORE are different. Indentation groups statements into blocks and must be consistent.", code: "score = 75\nif score >= 50:\n    print(\"Pass\")", output: "Pass", task: "Change the score and test both sides of the condition. Then deliberately remove the indentation and observe the error." },
+    { name: "Variables and assignment", explain: "Use = to assign a value to a variable. A variable can later refer to a value of another type because Python is dynamically typed.", code: "student = \"Tola\"\nage = 20\nage = age + 1\nprint(student)\nprint(age)", output: "Tola\n21", task: "Create variables for your name, level and department, then print them in a sentence." }
+  ]},
+  { title: "Expressions and Operators", pages: "Slides 8–10", summary: "An expression combines values and operators to produce a result. The slides cover arithmetic, relational and logical operators.", topics: [
+    { name: "Arithmetic operators", explain: "+ adds, - subtracts, * multiplies, / divides, % gives a remainder and ** raises a value to a power. Parentheses can make the intended order clear.", code: "a = 17\nb = 5\nprint(a + b)\nprint(a / b)\nprint(a % b)\nprint(2 ** 3)", output: "22\n3.4\n2\n8", task: "Calculate the area of a rectangle and the remainder when 97 is divided by 9." },
+    { name: "Relational operators", explain: "==, !=, <, >, <= and >= compare values. A comparison produces True or False.", code: "age = 19\nprint(age >= 18)\nprint(10 == 5)\nprint(7 != 4)", output: "True\nFalse\nTrue", task: "Compare two numbers and print the results of all six comparison operators." },
+    { name: "Logical operators", explain: "and is true when both conditions are true; or is true when at least one is true; not reverses a Boolean result.", code: "age = 20\nhas_id = True\nprint(age >= 18 and has_id)\nprint(age < 18 or has_id)\nprint(not has_id)", output: "True\nTrue\nFalse", task: "Write an eligibility condition requiring a score of at least 40 AND attendance of at least 75." }
+  ]},
+  { title: "Type Conversion and Comments", pages: "Slides 11–12", summary: "type() identifies the type of a value. int(), float() and str() convert compatible values. A comment begins with # and is ignored by Python.", topics: [
+    { name: "Checking and converting types", explain: "Input often arrives as text. Convert it before doing arithmetic. int() makes an integer, float() makes a decimal number and str() makes text.", code: "age_text = \"25\"\nage = int(age_text)\nheight = 1.75\nprint(type(age_text).__name__)\nprint(type(age).__name__)\nprint(str(age) + \" years\")", output: "str\nint\n25 years", task: "Convert the text \"120\" to an integer, add 30, and print the answer." },
+    { name: "Comments", explain: "Use # to explain why a line exists or temporarily disable a line. Comments should clarify code, not repeat every obvious instruction.", code: "# Calculate the total cost\nprice = 1500\nquantity = 3\ntotal = price * quantity\nprint(total)", output: "4500", task: "Add useful comments to a program that calculates the cost of five exercise books." }
+  ]},
+  { title: "Input, Output and Command-line Interaction", pages: "Slides 13–22", summary: "The slides introduce interactive mode and code/script mode, keyboard input, help() and dir(). Their examples use Python 2 conventions such as raw_input(); the exercises here use Python 3 input() so they run in the current playground.", topics: [
+    { name: "Interactive mode and script mode", explain: "Interactive mode runs one command at a time and is useful for quick experiments. Script mode lets you save a complete program and run it as a file.", code: "print(\"Program started\")\nfor number in range(1, 4):\n    print(number)", output: "Program started\n1\n2\n3", task: "Run one expression directly, then place several statements in a script and run the whole program." },
+    { name: "Reading input from the keyboard", explain: "input() displays a prompt and returns what the user types as a string. Convert numeric input before calculations. In Python 2, the slide uses raw_input() for text input.", code: "name = input(\"Your name: \")\nage = int(input(\"Your age: \"))\nprint(\"Hello\", name)\nprint(\"Next year you will be\", age + 1)", output: "Example input: Tola, then 20\nHello Tola\nNext year you will be 21", task: "Ask for two numbers and display their sum and product." },
+    { name: "Getting help and inspecting names", explain: "help() opens documentation for an object or function. dir() lists names and attributes available in a scope or on an object. These are exploration tools, not program output functions.", code: "print(help)\nprint(dir(str)[:8])", output: "Displays the help function object, then a short list of string attributes.", task: "Use help() on len and dir() on a string. Identify one useful string method." }
+  ]},
+  { title: "Control Structures", pages: "Slides 23–45", summary: "Control structures change the normal top-to-bottom flow of a program. Selection chooses a path; repetition runs a block more than once.", topics: [
+    { name: "if selection", explain: "if runs an indented block only when its condition is True.", code: "score = 65\nif score >= 40:\n    print(\"Pass\")", output: "Pass", task: "Ask for a score and print Pass only when it is at least 40." },
+    { name: "if…else selection", explain: "else supplies the alternative action when the if condition is False.", code: "score = 32\nif score >= 40:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")", output: "Fail", task: "Write a program that checks whether a number is even or odd." },
+    { name: "if…elif…else selection", explain: "elif tests another condition when earlier conditions were false. Put the most demanding grade boundary first so a high score is not caught by a lower boundary.", code: "score = 68\nif score >= 70:\n    print(\"A\")\nelif score >= 60:\n    print(\"B\")\nelif score >= 50:\n    print(\"C\")\nelif score >= 40:\n    print(\"D\")\nelse:\n    print(\"F\")", output: "B", task: "Extend the grade program to request the score from the user and test scores 75, 65, 55, 45 and 25." },
+    { name: "while repetition", explain: "while repeats its indented block while a condition remains True. Update the condition inside the loop or it may run forever.", code: "number = 1\ntotal = 0\nwhile number <= 5:\n    total += number\n    number += 1\nprint(total)", output: "15", task: "Use while to add all integers from 1 to 10." },
+    { name: "for repetition and range()", explain: "for visits each item in a sequence. range(stop) starts at zero and excludes stop; range(start, stop) sets the start; range(start, stop, step) controls the interval.", code: "for n in range(1, 6):\n    print(n)\n\nfor n in range(10, 0, -2):\n    print(n)", output: "1\n2\n3\n4\n5\n10\n8\n6\n4\n2", task: "Use for and range() to print the multiplication table of a number from 1 to 12." }
+  ]},
+  { title: "Functions and Procedures", pages: "Slides 46 onward", summary: "A function is a named, reusable block of code. The slides introduce defining a function with def, function names, parameters, bodies and calling functions with arguments.", topics: [
+    { name: "Defining and calling functions", explain: "def creates a function. The indented body runs when the function is called. A parameter is the name in the definition; an argument is the value supplied in the call.", code: "def greet(name):\n    print(\"How are you, \" + name + \"?\")\n\ngreet(\"Uche\")", output: "How are you, Uche?", task: "Write a function called welcome that accepts a student's name and prints a welcome message." },
+    { name: "Returning a result", explain: "return sends a value back to the code that called the function. Use it when the caller needs to store or further process the result.", code: "def square(number):\n    return number * number\n\nanswer = square(6)\nprint(answer)", output: "36", task: "Create a function that accepts two numbers and returns the larger one." }
+  ]},
+  { title: "Processing String Data", pages: "Slides 53–79", summary: "Strings store text. The slides cover escape sequences and basic string operations including iteration. Strings are indexed sequences of characters.", topics: [
+    { name: "Escape sequences", explain: "Backslash introduces special characters inside strings: \\ for a backslash, \\' for a single quote, \\" for a double quote, \\n for a new line and \\t for a tab.", code: "print(\"First line\\nSecond line\")\nprint(\"Name:\\tAda\")\nprint(\"Dean's Office\")", output: "First line\nSecond line\nName:\tAda\nDean's Office", task: "Print a three-line address using newline and tab escape sequences." },
+    { name: "String indexing, iteration and operations", explain: "A string is a sequence. Indexing selects one character; a loop visits characters one by one. Common operations include joining, checking length and changing case.", code: "word = \"FUTA\"\nprint(word[0])\nprint(len(word))\nfor letter in word:\n    print(letter)", output: "F\n4\nF\nU\nT\nA", task: "Ask for a word and count how many characters it contains." }
+  ]},
+  { title: "Lists Data Structure", pages: "Slides 80–96", summary: "A list stores an ordered collection. The slides describe lists as flexible, able to hold mixed types, and mutable. They cover indexing, slicing, operations and list comprehension.", topics: [
+    { name: "Creating, indexing and changing lists", explain: "Create a list with square brackets. Indexing starts at zero. Lists are mutable, so an item can be replaced after creation.", code: "scores = [45, 72, 61, 90]\nprint(scores[0])\nscores[1] = 80\nprint(scores)", output: "45\n[45, 80, 61, 90]", task: "Create a list of five course scores, update one score and print the list." },
+    { name: "Slicing and list methods", explain: "Slicing extracts a portion using list[start:stop]. append() adds an item; sort() orders items. The stop index is excluded.", code: "values = [12, 30, -90, 45, 32, 100]\nprint(values[1:4])\nvalues.append(21)\nvalues.sort()\nprint(values)", output: "[30, -90, 45]\n[-90, 12, 21, 30, 32, 45, 100]", task: "Store six numbers, print the middle slice, append another number and sort the list." },
+    { name: "List comprehension", explain: "A list comprehension builds a new list from an iterable, optionally applying an expression or condition to each item.", code: "numbers = [1, 2, 3, 4, 5]\nsquares = [n * n for n in numbers]\nprint(squares)", output: "[1, 4, 9, 16, 25]", task: "Use list comprehension to create a list containing only even numbers from 1 to 20." }
+  ]},
+  { title: "Dictionary Structure", pages: "Slides 97–110", summary: "A dictionary stores key–value pairs. Values are retrieved by their keys rather than by numeric position. The slides demonstrate accessing and removing entries with pop().", topics: [
+    { name: "Creating and accessing dictionaries", explain: "Use braces with key: value pairs. A key identifies its associated value. Keys should be unique.", code: "department = {\n    \"csc\": \"Computer Science\",\n    \"mth\": \"Mathematics\"\n}\nprint(department[\"csc\"])\nprint(department.get(\"phy\", \"Not found\"))", output: "Computer Science\nNot found", task: "Create a dictionary of three course codes and their course titles, then retrieve one title." },
+    { name: "Updating and removing entries", explain: "Assign to a key to add or update a pair. pop(key) removes the key and returns its value.", code: "departments = {\n    \"bio\": \"Biology\",\n    \"phy\": \"Physics\",\n    \"bte\": \"Biotechnology\"\n}\nremoved = departments.pop(\"bte\")\nprint(removed)\nprint(departments)", output: "Biotechnology\n{'bio': 'Biology', 'phy': 'Physics'}", task: "Add a new entry to a dictionary, update an existing one and remove one by key." }
+  ]},
+  { title: "Working with Modules", pages: "Slides 111–123", summary: "A module is a Python file containing reusable definitions. The slides cover importing a module and importing selected names into the current namespace.", topics: [
+    { name: "Importing modules and names", explain: "import module makes its names available through the module name. from module import name imports a selected name directly. Use the form shown by the slide that best fits the code.", code: "import math\nprint(math.sqrt(81))\nfrom math import pi\nprint(round(pi, 2))", output: "9.0\n3.14", task: "Import the random module and generate a random integer between 1 and 10." }
+  ]},
+  { title: "Object-Oriented Python", pages: "Slides 124–159", summary: "The slides introduce classes, objects, properties/attributes and methods, then develop object-oriented ideas including inheritance and generators. A class describes the data and behaviour its objects share.", topics: [
+    { name: "Classes, objects and methods", explain: "A class is a blueprint. An object is an instance of that class. __init__ sets up an instance; self refers to the current object; methods define its behaviour.", code: "class Student:\n    def __init__(self, name, level):\n        self.name = name\n        self.level = level\n\n    def introduce(self):\n        print(self.name, \"is in level\", self.level)\n\nstudent = Student(\"Ada\", 200)\nstudent.introduce()", output: "Ada is in level 200", task: "Create a Book class with title and author attributes and a method that displays them." },
+    { name: "Inheritance", explain: "Inheritance allows a new class to reuse and extend the attributes and methods of an existing base class.", code: "class Person:\n    def speak(self):\n        print(\"I can speak\")\n\nclass Student(Person):\n    def study(self):\n        print(\"I am studying Python\")\n\nlearner = Student()\nlearner.speak()\nlearner.study()", output: "I can speak\nI am studying Python", task: "Create a Lecturer class and a Student class that both inherit a shared Person class." },
+    { name: "Generators and yield", explain: "A generator function produces values one at a time with yield. Each next() call resumes the function until the next yield or its end.", code: "def countdown():\n    yield 3\n    yield 2\n    yield 1\n\nfor value in countdown():\n    print(value)", output: "3\n2\n1", task: "Write a generator that yields the first five even numbers." }
+  ]},
+  { title: "Handling Errors and Exceptions", pages: "Slides 160–174", summary: "An exception is an error condition raised while a program runs. The slides show try…except as a way to handle exceptions rather than allowing the program to stop unexpectedly.", topics: [
+    { name: "try and except", explain: "Put code that may fail inside try. If the matching error occurs, except handles it. Catch specific errors where possible so unexpected problems are not hidden.", code: "try:\n    number = int(input(\"Enter a number: \"))\n    print(100 / number)\nexcept ValueError:\n    print(\"Please enter a whole number\")\nexcept ZeroDivisionError:\n    print(\"You cannot divide by zero\")", output: "For input 0: You cannot divide by zero", task: "Write a program that asks for two numbers and handles invalid input and division by zero." }
+  ]},
+  { title: "Python Standard Library", pages: "Slides 175–199", summary: "The standard library supplies modules for common tasks. The visible slides include random, datetime/time/calendar and regular-expression examples.", topics: [
+    { name: "random module", explain: "random provides functions for pseudo-random choices and numbers. The slides demonstrate random values in a dice game; randrange(1, 7) can represent a die roll from 1 through 6.", code: "import random\nrolls = []\nfor _ in range(5):\n    rolls.append(random.randrange(1, 7))\nprint(rolls)", output: "Example: [2, 6, 1, 4, 3] (your values will vary)", task: "Simulate ten dice throws and count how many times a six appears." },
+    { name: "datetime and time", explain: "Date/time modules represent clock times and dates. The slides construct a time and access its hour, minute and second components.", code: "import datetime\nt = datetime.time(3, 5, 8)\nprint(t)\nprint(\"Hour:\", t.hour)", output: "03:05:08\nHour: 3", task: "Create a time value and print its hour, minute and second separately." },
+    { name: "Regular expressions", explain: "The re module searches text for patterns. A regular expression describes the text pattern you want to find rather than one fixed word.", code: "import re\nline = \"CSC-201 is an introduction course\"\nmatch = re.search(r\"CSC-(\\d+)\", line)\nif match:\n    print(match.group(1))", output: "201", task: "Use re.search() to find the first sequence of digits in a sentence." }
+  ]},
+  { title: "File Processing", pages: "Slides 200–201", summary: "File processing stores or retrieves information outside the running program. The final visible slides introduce appending to an existing file.", topics: [
+    { name: "Appending to a file", explain: "Open a file in append mode to add content at the end without replacing existing content. Close files after use; with open handles closing automatically.", code: "with open(\"greetings.txt\", \"a\") as file:\n    file.write(\"\\nPlease download the notes.\")\n\nprint(\"Text appended\")", output: "Text appended", task: "Create a text file, write a first line, then append a second line and read both lines back." }
+  ]}
+];
 
 export default function CSCMasteryPage() {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [fileName, setFileName] = useState("");
-  const [fileSize, setFileSize] = useState("");
-  const [notice, setNotice] = useState("Upload your lecturer's original PDF to build the course from its exact contents.");
-  function chooseFile(file?: File) {
-    if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setNotice("Please select the original lecture PDF in PDF format.");
-      return;
-    }
-    setFileName(file.name);
-    setFileSize((file.size / (1024 * 1024)).toFixed(2) + " MB");
-    setNotice("PDF selected in this session. Its contents have not yet been extracted, so no chapters or lessons are being invented.");
-  }
-  const modules = [
-    { icon: BookOpen, title: "Complete lecture coverage", copy: "Every chapter, heading, subtopic, definition and lecturer example, in the same order as the PDF." },
-    { icon: Code2, title: "Practical-first lessons", copy: "Short explanations followed by worked examples, runnable code, outputs and hands-on tasks." },
-    { icon: Target, title: "Topic mastery checks", copy: "Quick recall questions, coding exercises and a topic test before a topic is marked mastered." },
-    { icon: ClipboardCheck, title: "Exam preparation", copy: "Mixed revision, timed practice and a mock exam built from the uploaded course material." },
-  ];
+  const [activeUnit, setActiveUnit] = useState(0);
+  const [activeTopic, setActiveTopic] = useState(0);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const unit = units[activeUnit];
+  const topic = unit.topics[activeTopic];
+  const totalTopics = units.reduce((sum, item) => sum + item.topics.length, 0);
+  const doneCount = completed.length;
+  const topicId = activeUnit + ":" + activeTopic;
+  function selectUnit(index: number) { setActiveUnit(index); setActiveTopic(0); }
+  function toggleDone() { setCompleted(current => current.includes(topicId) ? current.filter(item => item !== topicId) : [...current, topicId]); }
   return <main className="csc-mastery-page">
-    <header className="csc-mastery-header">
-      <Link href="/" className="csc-back-link"><ArrowLeft size={17}/> Syntax Studio</Link>
-      <span><GraduationCap size={17}/> FUTA COURSE SPACE</span>
-    </header>
+    <header className="csc-mastery-header"><Link href="/" className="csc-back-link"><ArrowLeft size={17}/> Syntax Studio</Link><span><GraduationCap size={17}/> LECTURE-BASED PYTHON COURSE</span></header>
     <section className="csc-mastery-hero">
-      <div className="csc-course-kicker">DEDICATED LECTURE-BASED LEARNING</div>
+      <div className="csc-course-kicker">BUILT FROM YOUR UPLOADED LECTURE SLIDES</div>
       <h1>CSC Mastery <em>Centre</em></h1>
-      <p>A practical learning space built around your actual FUTA lecture notes. Cover the entire scheme, practise each concept and prepare for the examination topic by topic.</p>
-      <div className="csc-course-tags"><span>Full syllabus</span><span>Practical focused</span><span>Exam preparation</span></div>
+      <p>Learn the programming content in slide order. Each lesson keeps theory brief and focuses on code, output and a task you must solve yourself.</p>
+      <div className="csc-course-tags"><span>Practical-first</span><span>{units.length} learning units</span><span>{totalTopics} lessons mapped</span><span>Python</span></div>
     </section>
-    <section className="csc-upload-panel">
-      <div className="csc-upload-icon"><FileUp size={24}/></div>
-      <div className="csc-upload-copy">
-        <span className="csc-small-label">START WITH YOUR ORIGINAL MATERIAL</span>
-        <h2>Bring in your CSC lecture PDF</h2>
-        <p>The original PDF is required before I can accurately list every chapter and create lessons without skipping or inventing content.</p>
-        {fileName ? <div className="csc-file-selected"><CheckCircle2 size={17}/><span><strong>{fileName}</strong><small>{fileSize} · selected in this session</small></span></div> : null}
-        <button className="csc-upload-button" onClick={() => inputRef.current?.click()}><FileUp size={16}/> {fileName ? "Choose PDF again" : "Select original CSC PDF"}</button>
-        <input ref={inputRef} type="file" accept="application/pdf,.pdf" hidden onChange={e => chooseFile(e.target.files?.[0])}/>
-        <small className="csc-upload-notice">{notice}</small>
-      </div>
-    </section>
-    <section className="csc-learning-section">
-      <div className="csc-section-eyebrow"><Layers3 size={15}/> HOW THE CENTRE WORKS</div>
-      <h2>One complete learning cycle for every topic</h2>
-      <div className="csc-module-grid">
-        {modules.map((item, index) => { const Icon = item.icon; return <article className="csc-module-card" key={item.title}><div className="csc-module-top"><span>0{index + 1}</span><Icon size={20}/></div><h3>{item.title}</h3><p>{item.copy}</p></article>; })}
-      </div>
-    </section>
-    <section className="csc-method-panel">
-      <div><span className="csc-small-label">LESSON FORMAT</span><h2>Brief theory. More doing.</h2><p>Each topic will use a consistent structure, keeping explanations concise and giving most of the learning time to practical work.</p></div>
-      <ol><li><b>01</b><span><strong>Quick explanation</strong><small>Meaning, key terms and essential rules.</small></span></li><li><b>02</b><span><strong>Demonstration</strong><small>Step-by-step example and expected output.</small></span></li><li><b>03</b><span><strong>Your practical task</strong><small>Complete it in the Syntax Studio editor.</small></span></li><li><b>04</b><span><strong>Mastery check</strong><small>Questions and a practical assessment.</small></span></li></ol>
-    </section>
-    <footer className="csc-mastery-footer">Syntax Studio <span>FUTA CSC · Your course, fully covered.</span></footer>
+    <section className="csc-progress-strip"><div><strong>{doneCount} / {totalTopics}</strong><span>lessons marked complete</span></div><div className="csc-progress-track"><i style={{width: (doneCount / totalTopics * 100) + "%"}}/></div></section>
+    <div className="csc-course-layout">
+      <aside className="csc-unit-sidebar"><div className="csc-sidebar-title">COURSE CONTENT <small>{units.length} UNITS</small></div>{units.map((item, index) => <button key={item.title} className={activeUnit === index ? "csc-unit-button active" : "csc-unit-button"} onClick={() => selectUnit(index)}><span className="csc-unit-number">{String(index + 1).padStart(2, "0")}</span><span className="csc-unit-name">{item.title}<small>{item.topics.length} lessons · {item.pages}</small></span><ChevronDown size={15}/></button>)}</aside>
+      <section className="csc-lesson-area">
+        <div className="csc-lesson-heading"><span>UNIT {String(activeUnit + 1).padStart(2, "0")} · {unit.pages}</span><h2>{unit.title}</h2><p>{unit.summary}</p></div>
+        <div className="csc-topic-tabs">{unit.topics.map((item, index) => <button key={item.name} onClick={() => setActiveTopic(index)} className={activeTopic === index ? "active" : ""}>{String(index + 1).padStart(2, "0")} {item.name}</button>)}</div>
+        <article className="csc-topic-card">
+          <div className="csc-topic-card-top"><span><BookOpen size={15}/> LESSON {activeTopic + 1} OF {unit.topics.length}</span><span>{completed.includes(topicId) ? "COMPLETED" : "IN PROGRESS"}</span></div>
+          <h3>{topic.name}</h3><p className="csc-explanation">{topic.explain}</p>
+          <div className="csc-practical-label"><Code2 size={15}/> PRACTICAL DEMONSTRATION</div>
+          <pre className="csc-code-sample"><code>{topic.code}</code></pre>
+          <div className="csc-output-block"><span>EXPECTED OUTPUT</span><pre>{topic.output}</pre></div>
+          <div className="csc-task-block"><div><Target size={17}/><strong>YOUR TURN</strong></div><p>{topic.task}</p><Link href="/studio" className="csc-open-editor"><Play size={14}/> Open Syntax Studio Playground</Link></div>
+          <button className={completed.includes(topicId) ? "csc-complete-button done" : "csc-complete-button"} onClick={toggleDone}><CheckCircle2 size={17}/>{completed.includes(topicId) ? "Mark as not completed" : "Mark lesson complete"}</button>
+        </article>
+        <div className="csc-lesson-navigation"><button disabled={activeTopic === 0 && activeUnit === 0} onClick={() => activeTopic > 0 ? setActiveTopic(activeTopic - 1) : selectUnit(activeUnit - 1)}>Previous lesson</button><button disabled={activeTopic === unit.topics.length - 1 && activeUnit === units.length - 1} onClick={() => activeTopic < unit.topics.length - 1 ? setActiveTopic(activeTopic + 1) : selectUnit(activeUnit + 1)}>Next lesson <span>→</span></button></div>
+      </section>
+    </div>
+    <footer className="csc-mastery-footer">Syntax Studio <span>Study the concept. Run the code. Solve the task.</span></footer>
   </main>;
 }
