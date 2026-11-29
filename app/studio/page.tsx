@@ -36,10 +36,12 @@ export default function CodeStudioPage(){
  const frameRef=useRef<HTMLIFrameElement|null>(null);
  const lines=useMemo(()=>code.split("\n").length,[code]);
  useEffect(()=>{
+  const requestedLanguage=new URLSearchParams(window.location.search).get("language") as Language|null;
   const storedLanguage=localStorage.getItem("syntax-studio-language") as Language|null;
-  if(storedLanguage && Object.prototype.hasOwnProperty.call(templates,storedLanguage)){
-   setLanguage(storedLanguage);
-   setCode(localStorage.getItem("syntax-studio-code-"+storedLanguage)??templates[storedLanguage]);
+  const initialLanguage=requestedLanguage && Object.prototype.hasOwnProperty.call(templates,requestedLanguage)?requestedLanguage:storedLanguage;
+  if(initialLanguage && Object.prototype.hasOwnProperty.call(templates,initialLanguage)){
+   setLanguage(initialLanguage);
+   setCode(localStorage.getItem("syntax-studio-code-"+initialLanguage)??templates[initialLanguage]);
   } else {
    const storedCode=localStorage.getItem("syntax-studio-code-python");
    if(storedCode) setCode(storedCode);
