@@ -82,7 +82,12 @@ const units:Unit[] = [
 ]}
 ];
 
+const examQuestions = units.map(unit => unit.lessons[0]);
+
 export default function CSCMasteryPage() {
+  const [showExam,setShowExam] = useState(false);
+  const [examAnswers,setExamAnswers] = useState<Record<number,number>>({});
+  const [examSubmitted,setExamSubmitted] = useState(false);
   const [unitIndex,setUnitIndex] = useState(0);
   const [lessonIndex,setLessonIndex] = useState(0);
   const [completed,setCompleted] = useState<string[]>([]);
