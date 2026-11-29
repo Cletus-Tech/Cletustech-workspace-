@@ -343,3 +343,36 @@
 .simple-code-textarea:focus{outline:2px solid #426b9b;outline-offset:-2px}
 .simple-code-editor .simple-coding-keyboard{border-top:1px solid #30445f}
 @media(max-width:560px){.simple-code-textarea{min-height:230px;font-size:12px;padding:12px}}
+
+/* Multipurpose on-screen keyboard: text, numeric, symbols and coding layouts */
+.simple-coding-keyboard{padding:10px 8px 9px;border-top:1px solid #30445f;background:linear-gradient(180deg,#15253a,#101d30);user-select:none}
+.simple-keyboard-topline{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;color:#93a8c3;font:700 8px/1.2 monospace;letter-spacing:1.2px}
+.keyboard-mode-label{color:#b9b2ff}
+.simple-keyboard-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.simple-keyboard-modes button{min-height:31px;border:1px solid #405674;border-radius:6px;background:#1b2d45;color:#aebed3;font:700 9px monospace;letter-spacing:.5px}
+.simple-keyboard-modes button.selected{border-color:#8c8be2;background:linear-gradient(135deg,#414d7c,#333e68);color:#fff;box-shadow:inset 0 0 0 1px #a9a4ff33}
+.simple-key-row{display:flex;justify-content:center;gap:5px;margin:6px 0}
+.simple-key-row button{flex:1;min-width:0;min-height:39px;padding:5px 2px;border:1px solid #405875;border-radius:6px;background:linear-gradient(180deg,#2a405d,#1c2e47);color:#edf3ff;font:500 14px ui-monospace,monospace;box-shadow:0 2px 0 #091321;touch-action:manipulation}
+.simple-key-row button:active{transform:translateY(1px);background:#465987}
+.simple-key-row button.utility{flex:1.35;background:#354865;color:#e0e5ff;font-size:12px}
+.simple-key-row button.utility.active{border-color:#aaa5ff;background:#50558c}
+.simple-key-row.inset-row{padding:0 5%}
+.simple-key-row.letter-row button{font-size:15px;text-transform:none}
+.simple-key-row.coding-row button{font-size:12px}
+.simple-key-row.keyboard-bottom-row{margin-top:9px}
+.simple-key-row.keyboard-bottom-row button{min-height:39px;font-size:11px}
+.simple-key-row.keyboard-bottom-row .space-key{flex:4;background:#30445f;color:#c7d4e7;font:9px Arial,sans-serif}
+.simple-key-row.keyboard-bottom-row .mode-switch{flex:1.35;font-weight:700}
+.simple-key-row.keyboard-bottom-row .enter-key{flex:1.25;border-color:#777bd0;background:#515c9a;color:white;font-size:16px}
+.simple-keyboard-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;padding:0 2px}
+.simple-keyboard-footer button{width:31px;height:25px;border:1px solid #405674;border-radius:5px;background:#1d3049;color:#d2deef;font-size:13px}
+.simple-keyboard-footer span{color:#8197b2;font:8px Arial,sans-serif}
+@media(max-width:560px){
+ .simple-coding-keyboard{padding:8px 5px 8px}
+ .simple-key-row{gap:4px;margin:5px 0}
+ .simple-key-row button{min-height:40px;padding:4px 1px;font-size:13px}
+ .simple-key-row.letter-row button{font-size:14px}
+ .simple-key-row.inset-row{padding:0 3%}
+ .simple-keyboard-modes button{min-height:34px}
+ .simple-key-row.keyboard-bottom-row button{min-height:39px}
+}
